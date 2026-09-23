@@ -6,6 +6,8 @@
  */
 
 import setsData from '@/data/gen9-sets.json';
+import { CORE_FORMATS } from '@/config/format-labels';
+import { FORMATS, type FormatId } from '@/config/formats';
 
 interface RawCompetitiveSet {
     moves?: Array<string | string[]>;
@@ -117,14 +119,6 @@ const TIER_FALLBACK = [
 ];
 
 /**
- * Resolves a single move slot from the Smogon data.
- * Move slots can be either a string or an array of alternatives.
- */
-function resolveMove(slot: string | string[]): string {
-    return pickRandom(slot);
-}
-
-/**
  * Gets a competitive set for a Pokémon from the Smogon sets database.
  *
  * @param displayName - The display name of the Pokémon as used in Smogon
@@ -154,7 +148,7 @@ export function getCompetitiveSet(
         if (!raw) continue;
 
         // Resolve move alternatives
-        const moves = (raw.moves || []).map(resolveMove);
+        const moves = resolveMoves(raw.moves || []);
 
         // Resolve item, nature, ability (can all be arrays)
         const item = raw.item ? pickRandom(raw.item) : 'Leftovers';
@@ -224,7 +218,7 @@ export function getCompetitiveSetByRole(
         const raw = tierSets[roleName];
         if (raw) {
              // Resolve move alternatives
-            const moves = (raw.moves || []).map(resolveMove);
+             const moves = resolveMoves(raw.moves || []);
 
             // Resolve item, nature, ability (can all be arrays)
             const item = raw.item ? pickRandom(raw.item) : 'Leftovers';
@@ -269,6 +263,71 @@ export function getAvailableFormats(displayName: string): string[] {
     const pokemonSets = getPokemonSets(displayName);
     if (!pokemonSets) return [];
     return Object.keys(pokemonSets);
+}
+
+/**
+ * Picks a playable profile format backed by the Pokémon's Smogon set data.
+ * Curated profiles keep their explicit format; other profiles prefer the
+ * highest-priority supported format present in their available set keys.
+ */
+export function getProfileFormat(
+    displayName: string,
+    preferredFormat?: string
+): FormatId {
+    if (preferredFormat && preferredFormat in FORMATS) {
+        return preferredFormat as FormatId;
+    }
+
+    const candidates = getAvailableFormats(displayName)
+        .map((tier) => ({ tier, info: CORE_FORMATS[tier] }))
+        .filter((entry) => Boolean(entry.info?.href))
+        .sort((left, right) => left.info!.order - right.info!.order);
+
+    for (const candidate of candidates) {
+        const formatId = candidate.info?.href?.match(/[?&]format=([^&]+)/)?.[1];
+        if (formatId && formatId in FORMATS) {
+            return decodeURIComponent(formatId) as FormatId;
+        }
+    }
+
+    return 'gen9ou';
+}
+
+function resolveMoves(slots: Array<string | string[]>): string[] {
+    const alternatives = slots.map((slot) => [...new Set(Array.isArray(slot) ? slot : [slot])]);
+    const moveToSlot = new Map<string, number>();
+
+    function assign(slotIndex: number, visitedMoves: Set<string>): boolean {
+        const candidates = [...alternatives[slotIndex]];
+        // Preserve move-set variety while never assigning the same move twice.
+        for (let index = candidates.length - 1; index > 0; index -= 1) {
+            const swapIndex = Math.floor(Math.random() * (index + 1));
+            [candidates[index], candidates[swapIndex]] = [candidates[swapIndex], candidates[index]];
+        }
+
+        for (const move of candidates) {
+            if (visitedMoves.has(move)) continue;
+            visitedMoves.add(move);
+
+            const previousSlot = moveToSlot.get(move);
+            if (previousSlot === undefined || assign(previousSlot, visitedMoves)) {
+                moveToSlot.set(move, slotIndex);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    for (let slotIndex = 0; slotIndex < alternatives.length; slotIndex += 1) {
+        assign(slotIndex, new Set());
+    }
+
+    const slotToMove = new Array<string>(alternatives.length);
+    for (const [move, slotIndex] of moveToSlot) {
+        slotToMove[slotIndex] = move;
+    }
+    return slotToMove.filter((move): move is string => Boolean(move));
 }
 
 export interface CompetitiveMoveUsage {

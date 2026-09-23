@@ -171,6 +171,7 @@ async function checkPseo() {
   );
 
   const expectedProfiles = new Map([
+    ["/pokemon/abomasnow", "Abomasnow"],
     ["/pokemon/garchomp", "Garchomp"],
     ["/pokemon/flutter-mane", "Flutter Mane"],
     ["/pokemon/great-tusk", "Great Tusk"],
@@ -224,6 +225,23 @@ async function checkPseo() {
     profile.text,
     /"@type":"Article"/,
     "Pokemon profiles must not be marked up as editorial Articles"
+  );
+
+  const abomasnow = await get("/pokemon/abomasnow");
+  assert.match(
+    abomasnow.text,
+    /href="\/configurar\?format=gen9monotype(?:&|&amp;)fixedPokemon=Abomasnow/,
+    "Abomasnow CTAs must use its supported Monotype set format, not an unsupported OU set"
+  );
+  assert.match(
+    abomasnow.text,
+    /Frequently shared teammates in \[Gen 9\] Monotype|Suggested \[Gen 9\] Monotype teammates/,
+    "Abomasnow teammate recommendations must use the same format as its selected sets"
+  );
+  assert.doesNotMatch(
+    abomasnow.text,
+    /Frequently shared teammates in \[Gen 9\] OU|Suggested \[Gen 9\] OU teammates/,
+    "Abomasnow must not label lower-tier sets with OU teammate data"
   );
 
   const legacySlug = await get("/pokemon/greattusk");

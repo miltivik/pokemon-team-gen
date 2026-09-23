@@ -10,9 +10,9 @@ import {
   getPokemonSummary,
 } from "@/lib/pokemon-summary";
 import { getPokemonSpriteUrl } from "@/lib/pokemon-sprites";
-import { hasCompetitiveData, getAvailableRoles, getCompetitiveSetByRole, getAvailableFormats, getCompetitiveMoveNames } from "@/lib/competitive-sets";
+import { hasCompetitiveData, getAvailableRoles, getCompetitiveSetByRole, getAvailableFormats, getCompetitiveMoveNames, getProfileFormat } from "@/lib/competitive-sets";
 import { CORE_FORMATS } from "@/config/format-labels";
-import { FORMATS, type FormatId } from "@/config/formats";
+import { FORMATS } from "@/config/formats";
 import { CURATED_POKEMON } from "@/config/curated-pokemon";
 import { getSmogonUrl } from "@/lib/pokemon-tier";
 import { getAbilityDescription, getLearnableMovesWithDetails, getPokemonRole, getMoveData } from "@/lib/showdown-data";
@@ -144,7 +144,7 @@ export default async function PokemonPage({ params }: PokemonPageProps) {
   }
 
   const spriteUrl = getPokemonSpriteUrl(finalName, "artwork");
-  const profileFormat = (featuredProfile?.formatId ?? "gen9ou") as FormatId;
+  const profileFormat = getProfileFormat(finalName, featuredProfile?.formatId);
   const formatLabel = FORMATS[profileFormat]?.label ?? profileFormat;
   const roles = getAvailableRoles(finalName, profileFormat);
   const smogonUrl = getSmogonUrl(finalName, profileFormat);
@@ -559,8 +559,8 @@ function PokemonMovesetsSection({ name, roles, formatTier }: { name: string; rol
                 <span className="text-zinc-500 dark:text-zinc-400"><strong className="text-zinc-700 dark:text-zinc-300">EVs:</strong> {Object.entries(set.evs).filter(([, v]) => v > 0).map(([k, v]) => `${v} ${statLabel(k)}`).join(" / ")}</span>
               </div>
               <div className="flex flex-wrap gap-2 mt-1">
-                {set.moves.map((move) => (
-                  <span key={move} className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300 rounded text-xs font-medium border border-blue-100 dark:border-blue-900">
+                {set.moves.map((move, index) => (
+                  <span key={`${set.setName}-${move}-${index}`} className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300 rounded text-xs font-medium border border-blue-100 dark:border-blue-900">
                     {move}
                   </span>
                 ))}

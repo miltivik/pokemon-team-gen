@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { AdBanner, AdHero, AdInline, AdResponsive } from "@/components/monetization/Ads";
 
 function SkeletonBlock({ className }: { className: string }) {
   return <div aria-hidden="true" className={`animate-pulse rounded-xl bg-zinc-200 dark:bg-zinc-800 ${className}`} />;
@@ -22,10 +21,6 @@ function ShellFrame({ children }: { children: ReactNode }) {
 export function AnalysisPageSkeleton() {
   return (
     <ShellFrame>
-      <section className="w-full flex justify-center">
-        <AdHero />
-      </section>
-
       <div className="mb-2 flex w-full max-w-5xl justify-start">
         <SkeletonPill className="h-10 w-36" />
       </div>
@@ -66,9 +61,6 @@ export function AnalysisPageSkeleton() {
         </div>
       </section>
 
-      <section className="w-full flex justify-center py-4">
-        <AdBanner />
-      </section>
     </ShellFrame>
   );
 }
@@ -76,10 +68,6 @@ export function AnalysisPageSkeleton() {
 export function ExportPageSkeleton() {
   return (
     <ShellFrame>
-      <section className="w-full flex justify-center">
-        <AdHero />
-      </section>
-
       <div className="flex w-full max-w-4xl justify-start">
         <SkeletonPill className="h-9 w-36" />
       </div>
@@ -89,16 +77,10 @@ export function ExportPageSkeleton() {
         <SkeletonBlock className="mx-auto h-5 w-80 max-w-full" />
       </header>
 
-      <section className="w-full flex justify-center py-4">
-        <AdBanner />
-      </section>
-
       <div className="w-full max-w-2xl space-y-6">
         <SkeletonBlock className="h-96 w-full" />
         <SkeletonBlock className="h-44 w-full" />
       </div>
-
-      <AdInline />
 
       <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
         <SkeletonPill className="h-10 w-32" />
@@ -106,9 +88,6 @@ export function ExportPageSkeleton() {
         <SkeletonPill className="h-10 w-40" />
       </div>
 
-      <section className="w-full flex justify-center py-4">
-        <AdBanner />
-      </section>
     </ShellFrame>
   );
 }
@@ -138,14 +117,6 @@ export function ConfigurarPageSkeleton({
       ) : (
         <div className="min-h-28 w-full" aria-hidden="true" />
       )}
-
-      <section className="w-full flex justify-center">
-        <AdHero />
-      </section>
-
-      <section className="w-full flex justify-center py-4">
-        <AdBanner />
-      </section>
 
       <section className="w-full flex justify-center">
         <div className="w-full max-w-2xl rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -181,12 +152,6 @@ export function ConfigurarPageSkeleton({
         </div>
       </section>
 
-      <AdInline />
-
-      <section className="w-full flex justify-center py-4">
-        <AdBanner />
-      </section>
-
       <div className="flex min-h-14 w-full items-center justify-center pt-4">
         <SkeletonPill className="h-10 w-40" />
       </div>
@@ -197,10 +162,6 @@ export function ConfigurarPageSkeleton({
 export function SavedTeamsPageSkeleton() {
   return (
     <ShellFrame>
-      <section className="w-full flex justify-center">
-        <AdResponsive />
-      </section>
-
       <header className="w-full max-w-2xl space-y-4 text-center">
         <SkeletonBlock className="mx-auto h-10 w-56" />
         <SkeletonBlock className="mx-auto h-5 w-96 max-w-full" />
@@ -209,10 +170,6 @@ export function SavedTeamsPageSkeleton() {
       <div className="flex gap-4">
         <SkeletonPill className="h-10 w-40" />
       </div>
-
-      <section className="w-full flex justify-center py-4">
-        <AdBanner />
-      </section>
 
       <div className="grid w-full max-w-4xl gap-4">
         {Array.from({ length: 4 }, (_, index) => (
@@ -240,11 +197,6 @@ export function SavedTeamsPageSkeleton() {
         ))}
       </div>
 
-      <AdInline />
-
-      <section className="w-full flex justify-center py-4">
-        <AdBanner />
-      </section>
     </ShellFrame>
   );
 }

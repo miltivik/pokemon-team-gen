@@ -132,11 +132,16 @@ function checkConsent() {
   const teamPage = fs.readFileSync(path.join(rootDir, "app/(site)/equipo/equipo-page-client.tsx"), "utf8");
   const skeleton = teamPage.split("function EquipoPageSkeleton()")[1].split("export function EquipoPageClient")[0];
   assert.doesNotMatch(skeleton, /<Ad(?:Hero|Banner|Inline)\b/, "loading screens must not request ads");
+  const pageSkeletons = fs.readFileSync(path.join(rootDir, "components/page-skeletons.tsx"), "utf8");
+  assert.doesNotMatch(pageSkeletons, /<Ad(?:Hero|Banner|Inline|Responsive)\b/, "page loading skeletons must not request ads");
   const banner = fs.readFileSync(path.join(rootDir, "components/CookieConsent.tsx"), "utf8");
   assert.match(banner, /onClick=\{handleAcceptAnalytics\}/, "analytics must have an explicit accept action");
   assert.doesNotMatch(banner, /isConsentRequiredRegion/, "every new visitor must be asked");
   const settings = fs.readFileSync(path.join(rootDir, "components/CookieSettings.tsx"), "utf8");
   assert.match(settings, /openGoogleAdvertisingSettings/, "cookie settings must expose Google ad preferences");
+  const homeCopy = fs.readFileSync(path.join(rootDir, "lib/home-copy.ts"), "utf8") +
+    fs.readFileSync(path.join(rootDir, "lib/i18n.tsx"), "utf8");
+  assert.doesNotMatch(homeCopy, /Join thousands of players|Únete a miles de jugadores|equipos imbatibles/i, "homepage copy must avoid unverified audience claims");
 }
 
 run();
