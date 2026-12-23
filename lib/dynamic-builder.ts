@@ -1,4 +1,15 @@
 import { FORMATS, FormatId, getGenFromFormat } from "@/config/formats";
+import { buildCandidatePool } from "@/lib/builder/candidate-pool";
+import { enforceRuleNeeds } from "@/lib/builder/rule-needs";
+import { pickReplacementItem } from "@/lib/builder/rule-sets";
+import {
+  fitsRuleLimits,
+  getBannedValues,
+  getRequiredSpecies,
+  isSpeciesBanned,
+  parseTeamRules,
+  type ParsedTeamRules,
+} from "@/lib/team-rules";
 import { SetOptimizer, type OptimizedSet } from "@/lib/builder/set-optimizer";
 import { WeightedScoringEngine } from "@/lib/builder/scoring";
 import {
@@ -86,6 +97,8 @@ export interface DynamicTeamResponse {
 }
 
 interface DynamicTeamOptions {
+  /** Custom rules written in Markdown. */
+  rules?: string;
   format?: string;
   type?: string | null;
   excludeLegendaries?: boolean;
@@ -146,10 +159,13 @@ export async function generateDynamicTeam(
     excludeLegendaries = false,
     templateId = "balanced",
     lang = "en",
-    fixedMembers,
+    fixedMembers: requestedFixedMembers,
     dataOverride,
     rngSeed,
   } = options;
+  const rules = parseTeamRules(options.rules);
+  // Pokemon named in the rules are locked in the same way as fixed members.
+  const fixedMembers = [...getRequiredSpecies(rules), ...(requestedFixedMembers ?? [])];
 
   const rng = createSeededRandom(rngSeed);
   const gen = getGenFromFormat(format as FormatId) || 9;
@@ -212,6 +228,7 @@ export async function generateDynamicTeam(
       formatProfile,
       feasibility,
       rng,
+      rules,
     });
 
     if (!bestCandidate || rankCandidate(candidate, maxTeamSize) > rankCandidate(bestCandidate, maxTeamSize)) {
@@ -243,8 +260,9 @@ export async function generateDynamicTeam(
       formatProfile,
       feasibility,
       rng,
+      rules,
     });
-  const finalizedCandidate = tryFinalizeTeamSets({
+  let finalizedCandidate = tryFinalizeTeamSets({
     candidate: selectedCandidate,
     data: finalData,
     format,
@@ -255,7 +273,26 @@ export async function generateDynamicTeam(
     templateId: safeTemplateId,
     formatProfile,
     feasibility,
+    rules,
   });
+
+  if (rules.rules.some((rule) => rule.kind === "need")) {
+    finalizedCandidate = applyRuleNeeds({
+      candidate: finalizedCandidate,
+      data: finalData,
+      rules,
+      format,
+      gen,
+      lang,
+      type,
+      excludeLegendaries,
+      fixedMembers,
+      template,
+      templateId: safeTemplateId,
+      formatProfile,
+      feasibility,
+    });
+  }
 
   const teamWithAnalysis = attachMemberAnalyses(
     finalizedCandidate.team,
@@ -741,8 +778,9 @@ function findBestRepairSwap(options: {
   repairNeeds: string[];
   feasibility: TeamGenerationFeasibility;
   rng: RandomSource;
+  rules: ParsedTeamRules;
 }): RepairSwapCandidate | null {
-  const optimizer = new SetOptimizer(options.data);
+  const optimizer = new SetOptimizer(options.data, options.rules);
   const needsExpandedHazardSearch = options.repairNeeds.some((repairNeed) =>
     [
       "screens-or-hazards",
@@ -773,6 +811,7 @@ function findBestRepairSwap(options: {
     const engine = new WeightedScoringEngine(options.format, options.gen, options.data, {
       excludeLegendaries: options.excludeLegendaries,
       requiredType: options.type,
+      allowSpecies: createRuleFilter(options.rules),
       template: options.template,
       getTeamMoves: () => tracking.teamMoves,
       getTeamMoveCounts: () => tracking.teamMoveCounts,
@@ -936,6 +975,7 @@ function tryRepairCandidateTeam(options: {
   validation: TeamValidationResult;
   feasibility: TeamGenerationFeasibility;
   rng: RandomSource;
+  rules: ParsedTeamRules;
 }): CandidateTeamBuild {
   const repairEligibleTemplates = new Set<TemplateId>([
     "offense",
@@ -1033,6 +1073,7 @@ function tryFinalizeTeamSets(options: {
   templateId: TemplateId;
   formatProfile: CompetitiveFormatProfile;
   feasibility: TeamGenerationFeasibility;
+  rules: ParsedTeamRules;
 }): CandidateTeamBuild {
   const eligibleTemplates = new Set<TemplateId>([
     "semistall",
@@ -1056,7 +1097,7 @@ function tryFinalizeTeamSets(options: {
     return options.candidate;
   }
 
-  const optimizer = new SetOptimizer(options.data);
+  const optimizer = new SetOptimizer(options.data, options.rules);
   const recalibratedTeam = options.candidate.team.map((member, index) => {
     const species = teamSpecies[index];
     const otherTeam = options.candidate.team.filter((_, teamIndex) => teamIndex !== index);
@@ -1475,8 +1516,10 @@ function buildCandidateTeam(options: {
   formatProfile: CompetitiveFormatProfile;
   feasibility: TeamGenerationFeasibility;
   rng: RandomSource;
+  rules: ParsedTeamRules;
 }): CandidateTeamBuild {
   const {
+    rules,
     data,
     format,
     gen,
@@ -1502,7 +1545,7 @@ function buildCandidateTeam(options: {
   const fixedCanonicalIds = new Set<string>();
   const processedFixedCanonicalIds = new Set<string>();
   let teamRestrictedCount = 0;
-  const optimizer = new SetOptimizer(data);
+  const optimizer = new SetOptimizer(data, rules);
   const trySelectViableSuggestion = (
     suggestions: ReturnType<WeightedScoringEngine["suggestMembers"]>
   ) => {
@@ -1546,6 +1589,7 @@ function buildCandidateTeam(options: {
   const engine = new WeightedScoringEngine(format, gen, data, {
     excludeLegendaries,
     requiredType: type,
+    allowSpecies: createRuleFilter(rules),
     template,
     getTeamMoves: () => teamMoves,
     getTeamMoveCounts: () => teamMoveCounts,
@@ -1597,7 +1641,7 @@ function buildCandidateTeam(options: {
       processedFixedCanonicalIds.add(canonicalId);
       if (teamCanonicalIds.has(canonicalId)) continue;
 
-      const set = optimizer.optimize(species, teamSpecies, {
+      const optimized = optimizer.optimize(species, teamSpecies, {
         template,
         teamMoves,
         teamMoveCounts,
@@ -1605,18 +1649,24 @@ function buildCandidateTeam(options: {
         teamItems,
         format,
       });
+      const set = { ...optimized };
+      // Fixed picks are only dropped when the format cannot hold them.
       if (
-        !isResolvedSetViable(
-          set,
-          teamCanonicalIds,
-          teamItems,
-          species,
-          formatProfile,
-          teamRestrictedCount
-        )
+        formatProfile.maxRestrictedPokemon !== undefined &&
+        teamRestrictedCount >= formatProfile.maxRestrictedPokemon &&
+        isRestrictedLegendarySpecies(species.name)
       ) {
         optimizer.clearCache();
         continue;
+      }
+      if (formatProfile.enforceItemClause && teamItems.has(set.item)) {
+        set.item =
+          pickReplacementItem({
+            rules,
+            usage: data.pokemon[toID(species.name)]?.items,
+            takenItems: teamItems,
+            moves: set.moves,
+          }) ?? set.item;
       }
 
       const member = convertToTeamMember(species, set);
@@ -1772,7 +1822,102 @@ function buildCandidateTeam(options: {
     validation,
     feasibility,
     rng,
+    rules,
   });
+}
+
+function createRuleFilter(rules: ParsedTeamRules) {
+  if (rules.rules.length === 0) return undefined;
+  const bannedAbilities = getBannedValues(rules, "ability");
+
+  return (species: PokemonSpecies, currentTeam: PokemonSpecies[]) =>
+    !isSpeciesBanned(rules, species) &&
+    fitsRuleLimits(rules, species, currentTeam) &&
+    Object.values(species.abilities).some((ability) => !bannedAbilities.has(toID(ability)));
+}
+
+function applyRuleNeeds(options: {
+  candidate: CandidateTeamBuild;
+  data: NormalizedSmogonData;
+  rules: ParsedTeamRules;
+  format: string;
+  gen: number;
+  lang: "en" | "es";
+  type?: string | null;
+  excludeLegendaries?: boolean;
+  fixedMembers: string[];
+  template?: Template;
+  templateId: TemplateId;
+  formatProfile: CompetitiveFormatProfile;
+  feasibility: TeamGenerationFeasibility;
+}): CandidateTeamBuild {
+  const { candidate, data, rules, format, gen, template } = options;
+  const teamSpecies = candidate.team
+    .map((member) => DexProvider.getSpeciesForGen(member.name, gen))
+    .filter((species): species is PokemonSpecies => Boolean(species));
+  if (teamSpecies.length !== candidate.team.length) return candidate;
+
+  const optimizer = new SetOptimizer(data, rules);
+  const protectedIds = new Set(
+    options.fixedMembers
+      .map((name) => DexProvider.getSpeciesForGen(name, gen))
+      .filter((species): species is PokemonSpecies => Boolean(species))
+      .map((species) => getCanonicalSpeciesId(species))
+  );
+
+  // Generated members carry plain move names at this stage.
+  const result = enforceRuleNeeds<TeamMember & { moves: string[] }>({
+    team: candidate.team as Array<TeamMember & { moves: string[] }>,
+    teamSpecies,
+    data,
+    rules,
+    formatProfile: options.formatProfile,
+    protectedIds,
+    getPool: (currentTeam, neededType) =>
+      buildCandidatePool({
+        data,
+        format,
+        gen,
+        currentTeam,
+        excludeLegendaries: options.excludeLegendaries,
+        requiredType: options.type ?? neededType,
+        allowSpecies: createRuleFilter(rules),
+      })
+        .sort((left, right) => right.usageRate - left.usageRate)
+        .map((entry) => entry.species),
+    buildMember: (species, team, currentSpecies) => {
+      const tracking = createEmptyTeamTrackingState();
+      rebuildTeamTrackingState(team, currentSpecies, tracking);
+      optimizer.clearCache();
+      return convertToTeamMember(
+        species,
+        optimizer.optimize(species, currentSpecies, {
+          template,
+          teamMoves: tracking.teamMoves,
+          teamMoveCounts: tracking.teamMoveCounts,
+          teamAbilities: tracking.teamAbilities,
+          teamItems: tracking.teamItems,
+          format,
+        })
+      ) as TeamMember & { moves: string[] };
+    },
+  });
+
+  if (!result.changed) return candidate;
+
+  const guide = generateTeamGuide(result.team, {
+    format,
+    templateId: options.templateId,
+    lang: options.lang,
+  });
+  const validation = validateTeamForTemplate(result.team, guide, {
+    format,
+    templateId: options.templateId,
+    template,
+    archetypeHints: data.meta.optionalArchetypeHints,
+    feasibility: options.feasibility,
+  });
+  return { team: result.team, guide, validation };
 }
 
 const HARD_SET_ISSUES = new Set([

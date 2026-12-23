@@ -54,6 +54,7 @@ interface ScoredCandidate {
 interface ScoringOptions {
   excludeLegendaries?: boolean;
   requiredType?: string | null;
+  allowSpecies?: (species: PokemonSpecies, currentTeam: PokemonSpecies[]) => boolean;
   template?: Template;
   getTeamMoves?: () => Set<string>;
   getTeamMoveCounts?: () => Map<string, number>;
@@ -115,6 +116,7 @@ export class WeightedScoringEngine {
       format: this.format,
       gen: this.gen,
       currentTeam,
+      allowSpecies: this.options.allowSpecies,
       excludeLegendaries: this.options.excludeLegendaries,
       requiredType: this.options.requiredType,
     }).map(({ species }) => species);

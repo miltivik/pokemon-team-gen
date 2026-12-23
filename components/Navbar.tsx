@@ -17,19 +17,16 @@ import {
     Sparkles,
 } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
+import { useTeam } from "@/lib/team-context";
 import { getLocalizedPath } from "@/lib/i18n-shared";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 
-export type NavTab = "home" | "analysis";
-
-interface NavbarProps {
-    activeTab?: NavTab;
-    hasTeam?: boolean;
-}
-
-export function Navbar({ activeTab = "home", hasTeam = false }: NavbarProps) {
+export function Navbar() {
     const { t, lang } = useTranslation();
     const pathname = usePathname();
+    const { team } = useTeam();
+    const hasTeam = team.length > 0;
+    const isHome = pathname === "/" || pathname === "/es";
     const router = useRouter();
     const [guidesOpen, setGuidesOpen] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -122,7 +119,7 @@ export function Navbar({ activeTab = "home", hasTeam = false }: NavbarProps) {
                             <Link
                                 href={homePath}
                                 className={`relative rounded-lg px-4 py-2 text-sm font-semibold transition-colors transition-shadow duration-200 ${
-                                    activeTab === "home" || pathname === "/"
+                                    isHome
                                         ? "bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400"
                                         : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
                                 }`}
@@ -131,26 +128,27 @@ export function Navbar({ activeTab = "home", hasTeam = false }: NavbarProps) {
                                     <Home className="h-4 w-4" />
                                     {t("nav.home")}
                                 </span>
-                                {(activeTab === "home" || pathname === "/") && (
+                                {(isHome) && (
                                     <span className="absolute bottom-0 left-2 right-2 h-0.5 rounded-full bg-blue-600 dark:bg-blue-400" />
                                 )}
                             </Link>
 
                             <Link
-                                href={hasTeam ? "/analisis" : "#"}
+                                href={hasTeam ? "/analisis" : configurarPath}
+                                title={hasTeam ? undefined : t("nav.analysisNeedsTeam")}
                                 className={`relative rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200 ${
-                                    activeTab === "analysis" || pathname === "/analisis"
+                                    pathname === "/analisis"
                                         ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400"
                                         : hasTeam
                                             ? "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
-                                            : "pointer-events-none cursor-not-allowed text-zinc-300 dark:text-zinc-700"
+                                            : "text-zinc-400 hover:bg-zinc-100 dark:text-zinc-600 dark:hover:bg-zinc-800"
                                 }`}
                             >
                                 <span className="flex items-center gap-2">
                                     <Sparkles className="h-4 w-4" />
                                     {t("nav.analysis")}
                                 </span>
-                                {(activeTab === "analysis" || pathname === "/analisis") && (
+                                {(pathname === "/analisis") && (
                                     <span className="absolute bottom-0 left-2 right-2 h-0.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
                                 )}
                             </Link>

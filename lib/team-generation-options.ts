@@ -11,6 +11,8 @@ export interface TeamGenerationOptions {
   excludeLegendaries?: boolean;
   templateId?: string;
   lang?: "en" | "es";
+  /** Custom rules written in Markdown. */
+  rules?: string;
 }
 
 export interface FixedMemberInput {

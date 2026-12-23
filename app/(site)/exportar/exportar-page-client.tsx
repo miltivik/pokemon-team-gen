@@ -11,6 +11,7 @@ import { analytics } from "@/lib/analytics";
 import { getExportText } from "@/lib/export-text";
 import { useTranslation } from "@/lib/i18n";
 import { useTeam } from "@/lib/team-context";
+import { buildTeamShareUrl } from "@/lib/team-share";
 
 interface ExportarPageClientProps {
     expectsTeam: boolean;
@@ -33,7 +34,7 @@ function ExportarEmptyState() {
 }
 
 export function ExportarPageClient({ expectsTeam }: ExportarPageClientProps) {
-    const { team, format, isHydrated } = useTeam();
+    const { team, format, generationOptions, isHydrated } = useTeam();
     const { t } = useTranslation();
     const [copied, setCopied] = useState(false);
 
@@ -48,9 +49,19 @@ export function ExportarPageClient({ expectsTeam }: ExportarPageClientProps) {
     const exportText = getExportText(team);
 
     const handleCopy = async () => {
-        await navigator.clipboard.writeText(exportText);
+        const url = buildTeamShareUrl(window.location.origin, "/equipo", {
+            team,
+            format,
+            templateId: generationOptions?.templateId,
+        });
+        try {
+            await navigator.clipboard.writeText(url);
+        } catch {
+            toast.error(t("share.failed"));
+            return;
+        }
         setCopied(true);
-        toast.success(t("app.copied"));
+        toast.success(t("share.copied"));
         analytics.exportTeam("share_link");
         setTimeout(() => setCopied(false), 2000);
     };

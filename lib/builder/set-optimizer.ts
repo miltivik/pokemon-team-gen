@@ -10,6 +10,8 @@ import { getLearnableMovesWithDetails, getRandomMovesWithDetails } from "@/lib/s
 import { PokemonSpecies } from "../data-sources/dex";
 import type { NormalizedMonData, NormalizedSmogonData } from "../data-sources/smogon-types";
 import { toID } from "../utils";
+import { EMPTY_TEAM_RULES, type ParsedTeamRules } from "../team-rules";
+import { applyRulesToBundle, bundleBreaksBans } from "./rule-sets";
 import { getCompetitiveFormatProfile } from "../competitive-format-profile";
 import {
   DOUBLES_SUPPORT_MOVES,
@@ -379,7 +381,7 @@ export class SetOptimizer {
   private spreadSelectionCache: Map<string, { nature: string; evs: OptimizedSet["evs"] }> =
     new Map();
 
-  constructor(data: NormalizedSmogonData) {
+  constructor(data: NormalizedSmogonData, private rules: ParsedTeamRules = EMPTY_TEAM_RULES) {
     this.data = data;
   }
 
@@ -419,23 +421,31 @@ export class SetOptimizer {
     }
 
     const competitiveBundles = this.buildCompetitiveBundles(pokemon, options);
-    if (!stats || !this.hasUsableMeta(stats)) {
-      const bestBundle =
-        competitiveBundles.sort((a, b) => b.score - a.score)[0] ??
-        this.generateBlankSet(pokemon, options.format);
+    const bundles =
+      !stats || !this.hasUsableMeta(stats)
+        ? competitiveBundles
+        : [...competitiveBundles, ...this.buildChaosBundles(stats, pokemon, options)];
+    bundles.sort((a, b) => b.score - a.score);
 
-      this.cache.set(cacheKey, bestBundle);
-      return bestBundle;
-    }
-
-    const bundles = [
-      ...competitiveBundles,
-      ...this.buildChaosBundles(stats, pokemon, options),
-    ];
-
-    const bestBundle =
-      bundles.sort((a, b) => b.score - a.score)[0] ??
+    // Prefer a set that already respects the user's bans before rewriting one.
+    const preferred =
+      bundles.find((bundle) => !bundleBreaksBans(bundle, this.rules)) ??
+      bundles[0] ??
       this.generateBlankSet(pokemon, options.format);
+    const bestBundle = applyRulesToBundle({
+      bundle: preferred,
+      pokemon,
+      rules: this.rules,
+      moveUsage: stats?.moves,
+      itemUsage: stats?.items,
+      takenItems: options.teamItems,
+      fallbackMoves: () =>
+        this.selectCompetitiveFallbackMoves(pokemon, 12, {
+          ability: preferred.ability,
+          format: options.format,
+          item: preferred.item,
+        }),
+    });
 
     this.cache.set(cacheKey, bestBundle);
     return bestBundle;

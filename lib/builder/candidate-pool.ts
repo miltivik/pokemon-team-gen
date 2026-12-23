@@ -14,6 +14,8 @@ export interface CandidatePoolOptions {
   currentTeam?: PokemonSpecies[];
   excludeLegendaries?: boolean;
   requiredType?: string | null;
+  /** Extra filter used by the user's custom rules. */
+  allowSpecies?: (species: PokemonSpecies, currentTeam: PokemonSpecies[]) => boolean;
 }
 
 export interface CandidatePoolEntry {
@@ -91,6 +93,10 @@ export function buildCandidatePool(options: CandidatePoolOptions): CandidatePool
       options.excludeLegendaries &&
       isLegendaryOrParadoxSpecies(species.name)
     ) {
+      continue;
+    }
+
+    if (options.allowSpecies && !options.allowSpecies(species, options.currentTeam ?? [])) {
       continue;
     }
 

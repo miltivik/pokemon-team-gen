@@ -16,6 +16,7 @@ const generateTeamSchema = z.object({
     excludeLegendaries: z.boolean().optional().default(false),
     templateId: z.string().optional().default('balanced'),
     lang: z.enum(['en', 'es']).optional().default('en'),
+    rules: z.string().max(4000).optional(),
 });
 
 interface HydratableTeamMember {
@@ -73,6 +74,7 @@ export async function POST(req: NextRequest) {
             fixedMembers: canonicalFixedMembers,
             templateId,
             lang,
+            rules,
         } = parsed.data;
         const safeTemplateId = sanitizeTemplateForFormat(
             templateId as TemplateId | undefined,
@@ -91,7 +93,8 @@ export async function POST(req: NextRequest) {
             excludeLegendaries,
             fixedMembers,
             templateId: safeTemplateId,
-            lang
+            lang,
+            rules,
         });
 
         const compactResult = { ...result };

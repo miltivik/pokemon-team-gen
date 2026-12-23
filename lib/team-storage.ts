@@ -264,6 +264,21 @@ export function writeSavedTeamsToStorage(teams: SavedTeamRecord[]) {
     }
 }
 
+function getTeamFingerprint(record: Pick<SavedTeamRecord, "team" | "format">) {
+    return JSON.stringify([
+        record.format,
+        record.team.map((member) => [
+            member.name,
+            member.item,
+            member.ability,
+            member.nature,
+            member.evs,
+            member.teraType ?? "",
+            [...compactMoves(member.moves)].sort(),
+        ]),
+    ]);
+}
+
 export function saveTeamToSavedTeams(input: Pick<TeamStorageSnapshot, "team" | "format" | "generationOptions">) {
     if (typeof window === "undefined" || input.team.length === 0) {
         return null;
@@ -283,8 +298,15 @@ export function saveTeamToSavedTeams(input: Pick<TeamStorageSnapshot, "team" | "
         return null;
     }
 
-    writeSavedTeamsToStorage([nextRecord, ...readSavedTeamsFromStorage()]);
-    return nextRecord;
+    const savedTeams = readSavedTeamsFromStorage();
+    const fingerprint = getTeamFingerprint(nextRecord);
+    const existing = savedTeams.find((record) => getTeamFingerprint(record) === fingerprint);
+    if (existing) {
+        return { record: existing, alreadySaved: true };
+    }
+
+    writeSavedTeamsToStorage([nextRecord, ...savedTeams]);
+    return { record: nextRecord, alreadySaved: false };
 }
 
 export function getSavedTeamsCount() {

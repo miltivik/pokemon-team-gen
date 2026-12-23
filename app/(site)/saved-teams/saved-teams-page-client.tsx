@@ -18,12 +18,13 @@ import {
     type SavedTeamRecord,
     writeSavedTeamsToStorage,
 } from "@/lib/team-storage";
-import { useTeam } from "@/lib/team-context";
+import { useLoadTeam } from "@/lib/use-load-team";
 import type { GeneratedTeamMember } from "@/lib/team-guide";
 import { toast } from "sonner";
 
 function getSavedTeamDisplayName(team: SavedTeamRecord, lang: "en" | "es") {
-    return team.name?.trim() || `${lang === "es" ? "Equipo" : "Team"} ${team.id.slice(0, 8)}`;
+    const leads = team.team.slice(0, 2).map((member) => member.name).join(" + ");
+    return team.name?.trim() || `${lang === "es" ? "Equipo" : "Team"} ${leads}`;
 }
 
 function SavedTeamPreviewMember({ pokemon }: { pokemon: GeneratedTeamMember }) {
@@ -72,15 +73,8 @@ function SavedTeamPreviewMember({ pokemon }: { pokemon: GeneratedTeamMember }) {
 export default function SavedTeamsPageClient() {
     const { t, lang } = useTranslation();
     const router = useRouter();
-    const {
-        setFormat,
-        setGameplan,
-        setGameplanI18n,
-        setGenerationOptions,
-        setTeam,
-        setTeamGuide,
-        setTeamGuideI18n,
-    } = useTeam();
+    const loadTeam = useLoadTeam();
+    const [confirmingId, setConfirmingId] = useState<string | null>(null);
     const [savedTeams, setSavedTeams] = useState<SavedTeamRecord[]>([]);
     const [loading, setLoading] = useState(true);
     const [editingId, setEditingId] = useState<string | null>(null);
@@ -98,37 +92,20 @@ export default function SavedTeamsPageClient() {
         };
     }, []);
 
+    // The delete button asks for a second press; it resets on its own.
+    useEffect(() => {
+        if (!confirmingId) return;
+        const timer = window.setTimeout(() => setConfirmingId(null), 4000);
+        return () => window.clearTimeout(timer);
+    }, [confirmingId]);
+
     const handleLoadTeam = async (savedTeam: SavedTeamRecord) => {
         try {
-            const { attachMemberAnalyses, generateTeamGuide } = await import("@/lib/team-guide");
-            const templateId = savedTeam.generationOptions?.templateId;
-            const teamGuideEn = generateTeamGuide(savedTeam.team, {
+            await loadTeam({
+                team: savedTeam.team,
                 format: savedTeam.format,
-                templateId,
-                lang: "en",
+                generationOptions: savedTeam.generationOptions,
             });
-            const teamGuideEs = generateTeamGuide(savedTeam.team, {
-                format: savedTeam.format,
-                templateId,
-                lang: "es",
-            });
-            const localizedGuide = lang === "es" ? teamGuideEs : teamGuideEn;
-            const localizedTeam = attachMemberAnalyses(savedTeam.team, localizedGuide);
-
-            setTeam(localizedTeam);
-            setFormat(savedTeam.format);
-            setGameplan(localizedGuide.phases);
-            setGameplanI18n({
-                en: teamGuideEn.phases,
-                es: teamGuideEs.phases,
-            });
-            setTeamGuide(localizedGuide);
-            setTeamGuideI18n({
-                en: teamGuideEn,
-                es: teamGuideEs,
-            });
-            setGenerationOptions(savedTeam.generationOptions);
-
             router.push("/equipo");
         } catch (error) {
             console.error("Failed to restore saved team", error);
@@ -139,9 +116,15 @@ export default function SavedTeamsPageClient() {
     };
 
     const handleDeleteTeam = (id: string) => {
+        if (confirmingId !== id) {
+            setConfirmingId(id);
+            return;
+        }
+
         const updatedTeams = savedTeams.filter((team) => team.id !== id);
         setSavedTeams(updatedTeams);
         writeSavedTeamsToStorage(updatedTeams);
+        setConfirmingId(null);
         toast.success(t("savedTeams.teamDeleted"));
     };
 
@@ -302,12 +285,14 @@ export default function SavedTeamsPageClient() {
 
                                         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:min-w-[220px] lg:justify-end">
                                             <Button
-                                                variant="outline"
+                                                variant={confirmingId === team.id ? "destructive" : "outline"}
                                                 className="gap-2"
                                                 onClick={() => handleDeleteTeam(team.id)}
                                             >
                                                 <Trash2 className="h-4 w-4" />
-                                                {lang === "es" ? "Eliminar" : "Delete"}
+                                                {confirmingId === team.id
+                                                    ? t("savedTeams.confirmDelete")
+                                                    : lang === "es" ? "Eliminar" : "Delete"}
                                             </Button>
                                             <Button
                                                 className="col-span-2 bg-blue-600 text-white hover:bg-blue-700 sm:col-span-1"

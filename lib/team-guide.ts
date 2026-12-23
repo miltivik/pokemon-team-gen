@@ -1137,15 +1137,15 @@ function buildRecommendedModes(teamProfile: TeamProfile): TeamGuideMode[] {
 function buildStructuralWeaknesses(team: GeneratedTeamMember[], lang: GuideLang, teamProfile: TeamProfile) {
   const weaknesses: string[] = [];
   const weakTypes = ATTACK_TYPES.map((type) => {
-    const weakCount = team.reduce((count, member) => {
-      const effectiveness = getEffectiveness(type, member.types);
-      return count + (effectiveness > 1 ? 1 : 0);
-    }, 0);
+    const multipliers = team.map((member) => getEffectiveness(type, member.types));
+    const weakCount = multipliers.filter((value) => value > 1).length;
+    // Resistances and immunities are the switch-ins that cover those weak spots.
+    const coverCount = multipliers.filter((value) => value < 1).length;
 
-    return { type, weakCount };
+    return { type, weakCount, exposure: weakCount - coverCount };
   })
-    .filter((entry) => entry.weakCount >= 2)
-    .sort((a, b) => b.weakCount - a.weakCount)
+    .filter((entry) => entry.weakCount >= 2 && entry.exposure > 0)
+    .sort((a, b) => b.exposure - a.exposure || b.weakCount - a.weakCount)
     .slice(0, 3);
 
   weakTypes.forEach((entry) => {

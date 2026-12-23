@@ -21,7 +21,9 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
+import { TeamRulesEditor } from "@/components/TeamRulesEditor";
 import { useTranslation } from "@/lib/i18n";
+import { TEAM_RULES_STORAGE_KEY } from "@/lib/team-rules-example";
 import { getCanonicalSpeciesId, getCanonicalSpeciesName } from "@/lib/pokemon-forms";
 import type { GameplanData } from "@/lib/team-storage";
 import type { TeamGenerationOptions } from "@/lib/team-generation-options";
@@ -87,6 +89,7 @@ export function TeamForm({
     );
     const [excludeLegendaries, setExcludeLegendaries] = useState(initialExcludeLegendaries);
     const [localLoading, setLocalLoading] = useState(false);
+    const [rules, setRules] = useState("");
     const { t, lang } = useTranslation();
     const maxFixedMembers = FORMATS[format].maxTeamSize;
     const compatibleTemplates = getCompatibleTemplates(format);
@@ -98,6 +101,25 @@ export function TeamForm({
     useEffect(() => {
         setTemplateId((current) => sanitizeTemplateForFormat(current, format));
     }, [format]);
+
+    // Rules live in this browser only; restore them after mount.
+    useEffect(() => {
+        try {
+            const stored = window.localStorage.getItem(TEAM_RULES_STORAGE_KEY);
+            if (stored) setRules(stored);
+        } catch {
+            // Storage can be unavailable (private mode).
+        }
+    }, []);
+
+    const handleRulesChange = (next: string) => {
+        setRules(next);
+        try {
+            window.localStorage.setItem(TEAM_RULES_STORAGE_KEY, next);
+        } catch {
+            // Keeping the rules in memory is enough.
+        }
+    };
 
     const isLoading = parentLoading || localLoading;
 
@@ -122,7 +144,8 @@ export function TeamForm({
                 fijos: fixedPokemon.length > 0 ? fixedPokemon : null,
                 excludeLegendaries,
                 templateId: sanitizeTemplateForFormat(templateId, format),
-                lang
+                lang,
+                rules: rules.trim() ? rules : undefined,
             };
 
             const response = await fetch('/api/generate-dynamic-team', {
@@ -293,6 +316,8 @@ export function TeamForm({
                         />
                         <Label htmlFor="legendary">{t("form.excludeLegendaries")}</Label>
                     </div>
+
+                    <TeamRulesEditor value={rules} onChange={handleRulesChange} />
 
                     <Button type="submit" disabled={isLoading} className="min-h-11 w-full bg-rose-600 font-bold text-white hover:bg-rose-700">
                         {isLoading && (

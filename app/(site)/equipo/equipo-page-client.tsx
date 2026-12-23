@@ -9,6 +9,7 @@ import {
     ChartColumn,
     Copy,
     ExternalLink,
+    Link2,
     RefreshCw,
     Save,
     Settings2,
@@ -25,6 +26,8 @@ import { useTranslation } from "@/lib/i18n";
 import { cloneGenerationOptions } from "@/lib/team-generation-options";
 import { saveTeamToSavedTeams } from "@/lib/team-storage";
 import { useTeam } from "@/lib/team-context";
+import { buildTeamShareUrl, decodeTeamShare, TEAM_SHARE_HASH_PREFIX } from "@/lib/team-share";
+import { useLoadTeam } from "@/lib/use-load-team";
 import type { GeneratedTeamMember } from "@/lib/team-guide";
 import type { PokemonDetailsDialogProps } from "@/components/PokemonDetailsPanel";
 
@@ -57,6 +60,11 @@ const SimilarTeams = dynamic(
         ssr: false,
         loading: () => <BelowFoldSectionSkeleton className="min-h-[24rem]" />,
     }
+);
+
+const TeamRulesReport = dynamic(
+    () => import("@/components/TeamRulesReport").then((module) => module.TeamRulesReport),
+    { ssr: false }
 );
 
 function loadPokemonDetailsDialog(): Promise<PokemonDetailsDialogComponent> {
@@ -193,6 +201,34 @@ export function EquipoPageClient({ expectsTeam }: EquipoPageClientProps) {
     const [PokemonDetailsDialog, setPokemonDetailsDialog] =
         useState<PokemonDetailsDialogComponent | null>(null);
     const mountedRef = useRef(true);
+    const loadTeam = useLoadTeam();
+    const [isOpeningLink, setIsOpeningLink] = useState(false);
+
+    // A shared link carries the team in the hash.
+    useEffect(() => {
+        if (!isHydrated || !window.location.hash.startsWith(TEAM_SHARE_HASH_PREFIX)) return;
+
+        const shared = decodeTeamShare(window.location.hash);
+        window.history.replaceState(null, "", window.location.pathname);
+        if (!shared) {
+            toast.error(t("share.invalid"));
+            return;
+        }
+
+        setIsOpeningLink(true);
+        loadTeam({
+            team: shared.team,
+            format: shared.format,
+            generationOptions: {
+                format: shared.format,
+                templateId: shared.templateId,
+                lang,
+            },
+        })
+            .then(() => toast.success(t("share.loaded")))
+            .catch(() => toast.error(t("share.invalid")))
+            .finally(() => setIsOpeningLink(false));
+    }, [isHydrated, lang, loadTeam, t]);
     const regenerationOptions = useMemo(
         () => cloneGenerationOptions(generationOptions),
         [generationOptions]
@@ -319,17 +355,43 @@ export function EquipoPageClient({ expectsTeam }: EquipoPageClientProps) {
     const handleSaveTeam = () => {
         if (team.length === 0) return;
 
-        saveTeamToSavedTeams({
+        const saved = saveTeamToSavedTeams({
             team,
             format,
             generationOptions,
         });
+        if (!saved) return;
+        if (saved.alreadySaved) {
+            toast.info(t("app.teamAlreadySaved"));
+            return;
+        }
         analytics.saveTeam(format);
         toast.success(t("app.teamSaved"));
     };
 
+    const handleShare = async () => {
+        if (team.length === 0) return;
+
+        const url = buildTeamShareUrl(window.location.origin, "/equipo", {
+            team,
+            format,
+            templateId: generationOptions?.templateId,
+        });
+        try {
+            await navigator.clipboard.writeText(url);
+            toast.success(t("share.copied"));
+            analytics.exportTeam("share_link");
+        } catch {
+            toast.error(t("share.failed"));
+        }
+    };
+
     if (!isHydrated) {
         return expectsTeam ? <EquipoPageSkeleton /> : <EquipoEmptyState />;
+    }
+
+    if (isOpeningLink) {
+        return <EquipoPageSkeleton />;
     }
 
     if (team.length === 0) {
@@ -389,6 +451,14 @@ export function EquipoPageClient({ expectsTeam }: EquipoPageClientProps) {
                         {t("app.exportShowdown")}
                     </Button>
                     <Button
+                        onClick={handleShare}
+                        variant="outline"
+                        className="gap-2 border-zinc-300 font-medium dark:border-zinc-700"
+                    >
+                        <Link2 className="h-4 w-4" />
+                        {t("export.copyLink")}
+                    </Button>
+                    <Button
                         onClick={handleSaveTeam}
                         variant="outline"
                         className="gap-2 border-zinc-300 font-medium dark:border-zinc-700"
@@ -418,6 +488,8 @@ export function EquipoPageClient({ expectsTeam }: EquipoPageClientProps) {
                         )}
                     />
                 </div>
+
+                <TeamRulesReport team={team} format={format} options={generationOptions} />
 
                 <section className="w-full flex justify-center py-4">
                     <AdBanner />
