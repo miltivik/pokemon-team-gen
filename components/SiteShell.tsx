@@ -32,7 +32,7 @@ export function SiteShell({ lang, jsonLd, children }: SiteShellProps) {
     <html lang={lang} suppressHydrationWarning>
       <head>
         {/* Sin slots configurados no se carga AdSense. */}
-        {(ADSENSE_SLOTS.banner || ADSENSE_SLOTS.display) && (
+        {Boolean(ADSENSE_SLOTS.banner || ADSENSE_SLOTS.display) && (
           <script
             id="adsense"
             async
