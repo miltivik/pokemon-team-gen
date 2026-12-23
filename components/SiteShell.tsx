@@ -9,7 +9,7 @@ import { WebVitalsTracker } from "./WebVitalsTracker";
 import { KoFiButton } from "./monetization/Ads";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
-import { ADSENSE_PUBLISHER_ID } from "@/lib/adsense";
+import { ADSENSE_PUBLISHER_ID, ADSENSE_SLOTS } from "@/lib/adsense";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,12 +31,15 @@ export function SiteShell({ lang, jsonLd, children }: SiteShellProps) {
   return (
     <html lang={lang} suppressHydrationWarning>
       <head>
-        <script
-          id="adsense"
-          async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}`}
-          crossOrigin="anonymous"
-        />
+        {/* Sin slots configurados no se carga AdSense. */}
+        {(ADSENSE_SLOTS.banner || ADSENSE_SLOTS.display) && (
+          <script
+            id="adsense"
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}`}
+            crossOrigin="anonymous"
+          />
+        )}
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-zinc-50 dark:bg-black`}
