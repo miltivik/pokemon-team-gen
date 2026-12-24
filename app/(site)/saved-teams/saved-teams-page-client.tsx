@@ -10,6 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { AdResponsive, AdBanner, AdInline } from "@/components/monetization/Ads";
 import { SavedTeamsPageSkeleton } from "@/components/page-skeletons";
+import { getFormatLabel } from "@/config/formats";
 import { useTranslation } from "@/lib/i18n";
 import { getPokemonSpriteUrl } from "@/lib/pokemon-sprites";
 import { getPokemonSummary } from "@/lib/pokemon-summary";
@@ -217,8 +218,8 @@ export default function SavedTeamsPageClient() {
                                     <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                                         <div className="min-w-0 flex-1 space-y-3">
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <span className="shrink-0 rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-mono font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
-                                                    {team.format.toUpperCase()}
+                                                <span className="shrink-0 rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                    {getFormatLabel(team.format)}
                                                 </span>
                                                 <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
                                                     {team.team.length} Pokemon

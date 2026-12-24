@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { analytics } from "@/lib/analytics";
 import { buildBugReportGenerationContext } from "@/lib/bug-report";
 import { getExportText } from "@/lib/export-text";
+import { getFormatLabel } from "@/config/formats";
 import { useTranslation } from "@/lib/i18n";
 import { getLocalizedPath } from "@/lib/i18n-shared";
 import { cloneGenerationOptions } from "@/lib/team-generation-options";
@@ -400,8 +401,8 @@ export function EquipoPageClient({ expectsTeam }: EquipoPageClientProps) {
                     <p className="text-lg text-zinc-600 dark:text-zinc-400">
                         {t("app.format")}:
                         {" "}
-                        <span className="font-bold text-zinc-900 dark:text-zinc-200">
-                            {format.toUpperCase()}
+                        <span className="inline-block font-bold text-zinc-900 dark:text-zinc-200">
+                            {getFormatLabel(format)}
                         </span>
                     </p>
                 </header>

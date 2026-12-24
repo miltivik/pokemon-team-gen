@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { TEMPLATES, TemplateId } from "@/config/templates";
 import { TEMPLATE_CORES } from "@/config/template-cores";
-import { FORMATS, FormatId } from "@/config/formats";
+import { FORMATS, FormatId, getFormatLabel } from "@/config/formats";
 import { hasCompetitiveData } from "@/lib/competitive-sets";
 import { getArchetypeStrategy } from "@/lib/archetype-strategies";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
@@ -262,7 +262,7 @@ export default async function TeamArchetypePage({ params }: TeamArchetypePagePro
                 key={formatId}
                 className="px-3 py-1.5 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 rounded-lg text-sm font-medium border border-amber-100 dark:border-amber-900"
               >
-                {formatId.toUpperCase()}
+                {getFormatLabel(formatId)}
               </span>
             ))}
           </div>

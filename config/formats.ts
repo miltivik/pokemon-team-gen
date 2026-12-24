@@ -124,6 +124,10 @@ export function toSelectableFormat(format: FormatId): FormatId {
  * Extracts the generation number from a format ID.
  * e.g. 'gen4ou' → 4, 'gen9doublesou' → 9
  */
+export function getFormatLabel(format: string): string {
+    return FORMATS[format as FormatId]?.label ?? format.toUpperCase();
+}
+
 export function getGenFromFormat(formatId: FormatId): number {
     const match = formatId.match(/^gen(\d+)/);
     return match ? parseInt(match[1], 10) : 9;

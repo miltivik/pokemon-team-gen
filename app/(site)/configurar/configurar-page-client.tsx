@@ -7,7 +7,7 @@ import { TeamForm } from "@/components/TeamForm";
 import { ConfigurarPageSkeleton } from "@/components/page-skeletons";
 import { AdBanner, AdHero, AdInline } from "@/components/monetization/Ads";
 import { Button } from "@/components/ui/button";
-import { FORMATS, FormatId, toSelectableFormat } from "@/config/formats";
+import { FORMATS, FormatId, getFormatLabel, toSelectableFormat } from "@/config/formats";
 import {
     TemplateId,
     TEMPLATES,
@@ -205,7 +205,7 @@ export default function ConfigurarPageClient({
                         <div className="flex min-h-8 items-center justify-center gap-2">
                             {initialFormat && (
                                 <span className="rounded-full bg-blue-600 px-3 py-1 text-sm font-medium text-white">
-                                    {initialFormat.toUpperCase()}
+                                    {getFormatLabel(initialFormat)}
                                 </span>
                             )}
                             {initialTemplate && (
