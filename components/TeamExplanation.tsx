@@ -1,6 +1,7 @@
 "use client";
 
-import { Gauge, Shield, Sparkles, Swords, Target } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { HazardIcon, RemovalIcon, SpeedIcon, WinIcon, type GameIcon } from "@/components/icons/GameIcons";
 import { useTranslation } from "@/lib/i18n";
 import type { GeneratedTeamMember, TeamGuideData } from "@/lib/team-guide";
 
@@ -10,34 +11,15 @@ interface TeamExplanationProps {
     guide: TeamGuideData | null;
 }
 
-function SummaryList({
-    title,
-    values,
-    emptyLabel,
-    icon: Icon,
-}: {
-    title: string;
-    values: string[];
-    emptyLabel: string;
-    icon: typeof Gauge;
-}) {
+function Disclosure({ title, children }: { title: string; children: React.ReactNode }) {
     return (
-        <div className="rounded-xl border border-zinc-100 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-950/50">
-            <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-zinc-500">
-                <Icon className="h-4 w-4" />
+        <details className="group rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 text-base font-bold text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 dark:text-zinc-50 [&::-webkit-details-marker]:hidden">
                 {title}
-            </div>
-            <div className="flex flex-wrap gap-2">
-                {(values.length > 0 ? values : [emptyLabel]).map((value) => (
-                    <span
-                        key={value}
-                        className="rounded-full bg-white px-3 py-1 text-xs font-medium text-zinc-700 shadow-sm dark:bg-zinc-900 dark:text-zinc-300"
-                    >
-                        {value}
-                    </span>
-                ))}
-            </div>
-        </div>
+                <ChevronDown className="h-5 w-5 shrink-0 text-zinc-500 transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <div className="border-t border-zinc-200 dark:border-zinc-800">{children}</div>
+        </details>
     );
 }
 
@@ -48,55 +30,49 @@ export function TeamExplanation({ team, format, guide }: TeamExplanationProps) {
         return null;
     }
 
+    const none = t("analysis.noneDetected");
+    const overview: Array<{ title: string; icon: GameIcon; values: string[]; empty: string }> = [
+        { title: t("analysis.speedControl"), icon: SpeedIcon, values: guide.overview.speedControl, empty: none },
+        { title: t("analysis.winConditions"), icon: WinIcon, values: guide.overview.winConditions, empty: none },
+        { title: t("analysis.hazards"), icon: HazardIcon, values: guide.overview.hazards, empty: none },
+        {
+            title: t("analysis.removal"),
+            icon: RemovalIcon,
+            values: guide.overview.removal,
+            empty: format.includes("vgc") ? t("analysis.notRelevant") : none,
+        },
+    ];
+
     return (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="mb-6">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-zinc-500">
-                    <Gauge className="h-4 w-4" />
-                    {t("analysis.quickGuide")}
-                </div>
-                <h3 className="mt-2 text-2xl font-bold dark:text-white">{guide.overview.identity}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
-                    {guide.overview.identitySummary}
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-                    {guide.overview.planSummary}
-                </p>
-            </div>
+        <div className="space-y-3">
+            {guide.generalTips.length > 0 && (
+                <Disclosure title={t("analysis.quickTips")}>
+                    <ul className="list-disc space-y-2 py-4 pl-9 pr-4 text-[15px] leading-relaxed text-zinc-700 marker:text-zinc-400 dark:text-zinc-300">
+                        {guide.generalTips.slice(0, 3).map((tip) => (
+                            <li key={tip}>{tip}</li>
+                        ))}
+                    </ul>
+                </Disclosure>
+            )}
 
-            <div className="grid gap-4 md:grid-cols-2">
-                <SummaryList
-                    title={t("analysis.speedControl")}
-                    values={guide.overview.speedControl}
-                    emptyLabel={t("analysis.noneDetected")}
-                    icon={Gauge}
-                />
-                <SummaryList
-                    title={t("analysis.winConditions")}
-                    values={guide.overview.winConditions}
-                    emptyLabel={t("analysis.noneDetected")}
-                    icon={Target}
-                />
-                <SummaryList
-                    title={t("analysis.hazards")}
-                    values={guide.overview.hazards}
-                    emptyLabel={t("analysis.noneDetected")}
-                    icon={Sparkles}
-                />
-                <SummaryList
-                    title={t("analysis.removal")}
-                    values={guide.overview.removal}
-                    emptyLabel={format.includes("vgc") ? t("analysis.notRelevant") : t("analysis.noneDetected")}
-                    icon={Shield}
-                />
-            </div>
+            <Disclosure title={t("analysis.keyPoints")}>
+                <dl className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                    {overview.map(({ title, icon: Icon, values, empty }) => (
+                        <div key={title} className="flex gap-3 p-4">
+                            <Icon className="mt-0.5 h-5 w-5 shrink-0 text-zinc-900 dark:text-zinc-50" />
+                            <div className="min-w-0">
+                                <dt className="text-sm font-bold text-zinc-900 dark:text-zinc-50">{title}</dt>
+                                <dd className="mt-1 space-y-2 text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">
+                                    {values.length > 0 ? values.map((value) => <p key={value}>{value}</p>) : empty}
+                                </dd>
+                            </div>
+                        </div>
+                    ))}
+                </dl>
+            </Disclosure>
 
-            <div className="mt-6">
-                <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-zinc-500">
-                    <Swords className="h-4 w-4" />
-                    {t("analysis.teamRoles")}
-                </div>
-                <div className="grid gap-3 md:grid-cols-2">
+            <Disclosure title={t("analysis.teamRoles")}>
+                <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
                     {team.map((pokemon) => {
                         const memberGuide = guide.members.find((member) => member.name === pokemon.name);
                         if (!memberGuide) {
@@ -104,43 +80,15 @@ export function TeamExplanation({ team, format, guide }: TeamExplanationProps) {
                         }
 
                         return (
-                            <div
-                                key={pokemon.name}
-                                className="rounded-xl border border-zinc-100 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-950/50"
-                            >
-                                <div className="flex items-center justify-between gap-3">
-                                    <div className="font-semibold dark:text-zinc-200">{pokemon.name}</div>
-                                    <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
-                                        {memberGuide.primaryFunction}
-                                    </span>
-                                </div>
-                                <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-                                    {memberGuide.summary}
-                                </p>
-                            </div>
+                            <li key={pokemon.name} className="p-4">
+                                <p className="text-base font-bold text-zinc-900 dark:text-zinc-50">{pokemon.name}</p>
+                                <p className="text-[13px] font-semibold text-zinc-600 dark:text-zinc-400">{memberGuide.primaryFunction}</p>
+                                <p className="mt-1 text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">{memberGuide.summary}</p>
+                            </li>
                         );
                     })}
-                </div>
-            </div>
-
-            {guide.generalTips.length > 0 && (
-                <div className="mt-6">
-                    <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-zinc-500">
-                        <Sparkles className="h-4 w-4" />
-                        {t("analysis.quickTips")}
-                    </div>
-                    <div className="grid gap-2">
-                        {guide.generalTips.slice(0, 3).map((tip) => (
-                            <div
-                                key={tip}
-                                className="rounded-xl border border-zinc-100 bg-zinc-50 px-3 py-2 text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950/50 dark:text-zinc-400"
-                            >
-                                {tip}
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            )}
+                </ul>
+            </Disclosure>
         </div>
     );
 }

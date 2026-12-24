@@ -3,9 +3,23 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import Image from "next/image";
 
-import { Badge } from "@/components/ui/badge";
+import { ChevronDown, ExternalLink, X } from "lucide-react";
+import {
+    AllyIcon,
+    AvoidIcon,
+    DecideIcon,
+    EntryIcon,
+    KeepIcon,
+    PhysicalIcon,
+    SpecialIcon,
+    StatusIcon,
+    ThreatIcon,
+    type GameIcon,
+} from "@/components/icons/GameIcons";
+import { TypeGlyph, TypeTag } from "@/components/TypeTag";
 import {
     Dialog,
+    DialogClose,
     DialogContent,
     DialogDescription,
     DialogTitle,
@@ -24,6 +38,7 @@ import type {
     TeamBuildPreset,
 } from "@/lib/team-guide";
 import { ItemIcon } from "@/components/ItemIcon";
+import { getPokemonSpriteUrl } from "@/lib/pokemon-sprites";
 import { STRATEGIC_ROLE_DESCRIPTION_KEYS, getStrategicRoleLabel } from "@/lib/strategic-role-label";
 import {
     getTranslatedAbilityDescription,
@@ -255,10 +270,6 @@ function getAbilitySlotLabel(slot: string, lang: string) {
     }
 }
 
-function getSelectedAbilityLabel(lang: string) {
-    return lang === "es" ? "Elegida" : "Selected";
-}
-
 function buildFallbackDetails(
     pokemon: DetailedPokemon,
     requestedRole: Role,
@@ -318,22 +329,11 @@ function getRoleDescriptionKey(role: Role) {
     }
 }
 
-function CategoryIcon({ category }: { category: string }) {
-    const color =
-        category === "Physical"
-            ? "#e87530"
-            : category === "Special"
-                ? "#6890f0"
-                : "#7c7c93";
-
-    return (
-        <span
-            className="inline-block h-2.5 w-2.5 rounded-full"
-            style={{ backgroundColor: color }}
-            aria-hidden="true"
-        />
-    );
-}
+const CATEGORY_ICONS: Record<string, GameIcon> = {
+    Physical: PhysicalIcon,
+    Special: SpecialIcon,
+    Status: StatusIcon,
+};
 
 function translateCategory(category: string, tFn: (key: string) => string): string {
     const map: Record<string, string> = {
@@ -364,76 +364,59 @@ function getBaseAnalysis(analysis?: PokemonAnalysis): PokemonAnalysis {
     };
 }
 
-function HoverInfo({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
-    const [open, setOpen] = useState(false);
-    const timerRef = useRef<ReturnType<typeof setTimeout> | null>( null);
+type DetailsTab = "plan" | "set" | "stats";
 
-    const handleEnter = useCallback(() => {
-        if (!description) return;
-        timerRef.current = setTimeout(() => setOpen(true), 250);
-    }, [description]);
+const DETAILS_TABS: Array<{ id: DetailsTab; labelKey: string }> = [
+    { id: "plan", labelKey: "details.tabPlan" },
+    { id: "set", labelKey: "details.tabSet" },
+    { id: "stats", labelKey: "details.tabStats" },
+];
 
-    const handleLeave = useCallback(() => {
-        if (timerRef.current) clearTimeout(timerRef.current);
-        setOpen(false);
-    }, []);
+const SECTION_TITLE = "text-sm font-bold text-zinc-900 dark:text-zinc-50";
+const CARD = "rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900";
 
+function TipRow({ icon: Icon, title, children }: { icon: GameIcon; title: string; children: React.ReactNode }) {
     return (
-        <div className="relative" onMouseEnter={handleEnter} onMouseLeave={handleLeave}>
-            {children}
-            {description && open && (
-                <div className="absolute bottom-[calc(100%+8px)] left-0 z-50 w-72 rounded-xl bg-zinc-900 px-3 py-2 text-xs text-zinc-100 shadow-xl">
-                    <div className="mb-1 font-semibold">{title}</div>
-                    <div>{description}</div>
-                </div>
-            )}
-        </div>
+        <li className="flex gap-3 p-4">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50">
+                <Icon className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+                <h3 className={SECTION_TITLE}>{title}</h3>
+                <div className="mt-1 space-y-2 text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">{children}</div>
+            </div>
+        </li>
     );
 }
 
-function DetailsSkeleton() {
+function Lines({ values }: { values: string[] }) {
     return (
-        <div className="space-y-6 p-6">
-            <div className="flex items-start gap-4">
-                <div className="h-20 w-20 animate-pulse rounded-xl bg-zinc-200 dark:bg-zinc-800" />
-                <div className="space-y-2">
-                    <div className="h-6 w-32 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
-                    <div className="flex gap-2">
-                        <div className="h-5 w-16 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-800" />
-                        <div className="h-5 w-16 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-800" />
-                    </div>
-                </div>
-            </div>
-            <div className="space-y-4">
-                <div className="h-24 animate-pulse rounded-xl bg-zinc-200 dark:bg-zinc-800" />
-                <div className="h-32 animate-pulse rounded-xl bg-zinc-200 dark:bg-zinc-800" />
-            </div>
-        </div>
+        <>
+            {values.map((value, index) => (
+                <p key={`${value}-${index}`}>{value}</p>
+            ))}
+        </>
     );
 }
 
-function getTypeColorClass(type: string): string {
-    const colors: Record<string, string> = {
-        normal: 'bg-zinc-400',
-        fire: 'bg-orange-500',
-        water: 'bg-blue-500',
-        grass: 'bg-green-500',
-        electric: 'bg-yellow-400',
-        ice: 'bg-cyan-300',
-        fighting: 'bg-red-600',
-        poison: 'bg-purple-500',
-        ground: 'bg-amber-600',
-        flying: 'bg-indigo-300',
-        psychic: 'bg-pink-500',
-        bug: 'bg-lime-500',
-        rock: 'bg-stone-500',
-        ghost: 'bg-purple-700',
-        dragon: 'bg-violet-600',
-        steel: 'bg-slate-400',
-        fairy: 'bg-pink-300',
-        dark: 'bg-zinc-700',
-    };
-    return colors[type.toLowerCase()] || 'bg-zinc-400';
+function uniqueAllies(teammates: PokemonAnalysis["teammates"] | undefined) {
+    const allies = new Map<string, string>();
+    (teammates ?? []).forEach((teammate) => {
+        const name = typeof teammate === "string" ? teammate : teammate.name;
+        const reason = typeof teammate === "string" ? "" : teammate.reason?.split(";")[0] ?? "";
+        if (!allies.has(name)) allies.set(name, reason);
+    });
+    return Array.from(allies, ([name, reason]) => ({ name, reason }));
+}
+
+function MovesSkeleton() {
+    return (
+        <div className="space-y-2" aria-busy="true">
+            {[0, 1, 2, 3].map((row) => (
+                <div key={row} className="h-16 animate-pulse rounded-2xl bg-zinc-200 dark:bg-zinc-800" />
+            ))}
+        </div>
+    );
 }
 
 export function PokemonDetailsDialog({ pokemon, item, format, onUpdate, open, onOpenChange }: PokemonDetailsDialogProps) {
@@ -444,6 +427,9 @@ export function PokemonDetailsDialog({ pokemon, item, format, onUpdate, open, on
         error: null,
     });
     const presetAbortControllerRef = useRef<AbortController | null>(null);
+    const [tabState, setTabState] = useState<{ name: string; tab: DetailsTab }>({ name: pokemon.name, tab: "plan" });
+    const activeTab: DetailsTab = tabState.name === pokemon.name ? tabState.tab : "plan";
+    const selectTab = (tab: DetailsTab) => setTabState({ name: pokemon.name, tab });
 
     const displayItem = pokemon.item || item;
     const moveNames = useMemo(() => getMoveNames(pokemon.moves), [pokemon.moves]);
@@ -721,339 +707,279 @@ export function PokemonDetailsDialog({ pokemon, item, format, onUpdate, open, on
 
     const stats = pokemon.baseStats || { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
     const bst = Object.values(stats).reduce((sum, value) => sum + value, 0);
-    const spriteUrl = activeDetails.spriteUrl || `/sprites/${pokemon.name.toLowerCase()}.png`;
+    const spriteUrl = activeDetails.spriteUrl && !activeDetails.spriteUrl.startsWith("/sprites/")
+        ? activeDetails.spriteUrl
+        : getPokemonSpriteUrl(pokemon);
+    const allies = uniqueAllies(pokemon.analysis?.teammates);
+    const threats = pokemon.analysis?.checks ?? [t("details.fasterThreats"), t("details.priority")];
+    const synergyTip = pokemon.analysis?.synergyTip;
+    const showSynergy = synergyTip && !allies.some((ally) => ally.reason === synergyTip.detail);
+
+    const handleTabKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
+        const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        event.preventDefault();
+        const index = DETAILS_TABS.findIndex((tab) => tab.id === activeTab);
+        const next = DETAILS_TABS[(index + step + DETAILS_TABS.length) % DETAILS_TABS.length].id;
+        selectTab(next);
+        document.getElementById(`details-tab-${next}`)?.focus();
+    };
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-5xl border-zinc-200 bg-zinc-50 p-0 text-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-50">
-                <DialogTitle className="sr-only">{pokemon.name}</DialogTitle>
-                <DialogDescription className="sr-only">Details for {pokemon.name}</DialogDescription>
+            <DialogContent
+                showCloseButton={false}
+                style={{ maxHeight: undefined }}
+                className="flex h-[100dvh] max-h-[100dvh] w-full max-w-none flex-col gap-0 overflow-hidden border-zinc-200 bg-zinc-50 p-0 text-zinc-950 sm:h-[min(46rem,90vh)] sm:max-w-xl sm:rounded-2xl dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-50"
+            >
+                <DialogDescription className="sr-only">{t("details.openFor", { name: pokemon.name })}</DialogDescription>
 
-                <div className="relative overflow-hidden rounded-t-xl bg-zinc-900 px-6 py-5 text-white">
-                    <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(#fff 1px, transparent 1px)", backgroundSize: "16px 16px" }} />
-                    {loading ? (
-                        <div className="relative flex items-start justify-between gap-4">
-                            <div className="flex items-start gap-4">
-                                <div className="h-20 w-20 animate-pulse rounded-xl bg-white/10" />
-                                <div className="space-y-2">
-                                    <div className="h-4 w-24 animate-pulse rounded bg-white/20" />
-                                    <div className="h-8 w-40 animate-pulse rounded bg-white/20" />
-                                </div>
-                            </div>
-                            <div className="h-16 w-16 animate-pulse rounded bg-white/10" />
+                <header className="flex shrink-0 items-center gap-3 border-b border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900">
+                    <div className="relative h-20 w-20 shrink-0 rounded-2xl bg-zinc-100 dark:bg-zinc-800">
+                        <Image src={spriteUrl} alt="" fill sizes="80px" className="object-contain p-1" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                        <DialogTitle className="truncate text-2xl font-black capitalize leading-tight">{pokemon.name}</DialogTitle>
+                        <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
+                            #{String(pokemon.num ?? 0).padStart(3, "0")} · BST {bst}
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                            {(pokemon.types || []).map((type) => (
+                                <TypeTag key={type} type={type} label={t(`type.${type.toLowerCase()}`)} />
+                            ))}
                         </div>
-                    ) : (
-                        <div className="relative flex items-start justify-between gap-4">
-                            <div className="flex items-start gap-4">
-                                <div className="relative h-20 w-20 rounded-xl border border-white/15 bg-white/10">
-                                    <Image
-                                        src={spriteUrl}
-                                        alt={pokemon.name}
-                                        fill
-                                        sizes="80px"
-                                        className="object-contain p-1.5"
-                                    />
-                                </div>
-                                <div>
-                                    <div className="mb-1 flex items-center gap-2 text-xs text-white/60">
-                                        <span>#{String(pokemon.num ?? 0).padStart(3, "0")}</span>
-                                        <Badge variant="outline" className="border-white/20 bg-white/10 text-white">
-                                            Gen {activeDetails.generation || "?"}
-                                        </Badge>
-                                    </div>
-                                    <h2 className="mb-2 text-3xl font-black capitalize">{pokemon.name}</h2>
-                                    <div className="flex flex-wrap gap-2">
-                                        {(pokemon.types || []).map((type) => (
-                                            <Badge key={type} className={`${getTypeColorClass(type)} border-0 text-white`}>
-                                                {t(`type.${type.toLowerCase()}`)}
-                                            </Badge>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="pr-8 text-right">
-                                <div className="text-xs font-semibold uppercase tracking-[0.2em] text-white/50">BST</div>
-                                <div className="text-5xl font-black leading-none">{bst}</div>
-                            </div>
-                        </div>
-                    )}
+                    </div>
+                    <DialogClose
+                        aria-label={t("details.close")}
+                        className="flex h-11 w-11 shrink-0 items-center justify-center self-start rounded-full border border-zinc-300 text-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:text-zinc-200 dark:focus-visible:ring-zinc-100"
+                    >
+                        <X className="h-5 w-5" aria-hidden="true" />
+                    </DialogClose>
+                </header>
+
+                <div
+                    role="tablist"
+                    aria-label={pokemon.name}
+                    onKeyDown={handleTabKey}
+                    className="grid shrink-0 grid-cols-3 gap-1 border-b border-zinc-200 bg-white px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                    {DETAILS_TABS.map((tab) => (
+                        <button
+                            key={tab.id}
+                            id={`details-tab-${tab.id}`}
+                            type="button"
+                            role="tab"
+                            aria-selected={activeTab === tab.id}
+                            aria-controls="details-panel"
+                            tabIndex={activeTab === tab.id ? 0 : -1}
+                            onClick={() => selectTab(tab.id)}
+                            className={`h-11 rounded-xl text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 ${
+                                activeTab === tab.id
+                                    ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                                    : "text-zinc-600 dark:text-zinc-400"
+                            }`}
+                        >
+                            {t(tab.labelKey)}
+                        </button>
+                    ))}
                 </div>
 
-                {loading ? (
-                    <DetailsSkeleton />
-                ) : (
-                    <div className="grid gap-6 p-6 md:grid-cols-[1.05fr,1fr]">
-                        <div className="space-y-4">
-                            {currentError ? (
-                                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 shadow-sm dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-200">
-                                    {currentError}
+                <div
+                    id="details-panel"
+                    role="tabpanel"
+                    aria-labelledby={`details-tab-${activeTab}`}
+                    tabIndex={0}
+                    className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-3 pb-[max(2rem,env(safe-area-inset-bottom))] sm:p-4"
+                >
+                    {currentError ? (
+                        <p role="alert" className={`${CARD} border-dashed p-4 text-sm`}>{currentError}</p>
+                    ) : null}
+
+                    {activeTab === "plan" && (
+                        <>
+                            <section className={`${CARD} p-4`}>
+                                <h3 className="text-lg font-black">{primaryFunctionLabel}</h3>
+                                <p className="mt-1 text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">{strategicDescription}</p>
+                            </section>
+
+                            <ul className={`${CARD} divide-y divide-zinc-200 dark:divide-zinc-800`}>
+                                {entryPoints.length > 0 && (
+                                    <TipRow icon={EntryIcon} title={t("details.entry")}><Lines values={entryPoints} /></TipRow>
+                                )}
+                                {preserveTips.length > 0 && (
+                                    <TipRow icon={KeepIcon} title={t("analysis.preserve")}><Lines values={preserveTips} /></TipRow>
+                                )}
+                                {avoidTips.length > 0 && (
+                                    <TipRow icon={AvoidIcon} title={t("analysis.avoid")}><Lines values={avoidTips} /></TipRow>
+                                )}
+                                {decisionRules.length > 0 && (
+                                    <TipRow icon={DecideIcon} title={t("details.decide")}><Lines values={decisionRules} /></TipRow>
+                                )}
+                                <TipRow icon={AllyIcon} title={t("details.allies")}>
+                                    {allies.length === 0 && <p>{t("details.noSynergies")}</p>}
+                                    {allies.map((ally) => (
+                                        <p key={ally.name}>
+                                            <strong className="text-zinc-950 dark:text-zinc-50">{ally.name}</strong>
+                                            {ally.reason ? `: ${ally.reason}` : null}
+                                        </p>
+                                    ))}
+                                    {showSynergy && <p>{synergyTip.detail}</p>}
+                                </TipRow>
+                                {threats.length > 0 && (
+                                    <TipRow icon={ThreatIcon} title={t("details.threats")}><Lines values={threats} /></TipRow>
+                                )}
+                            </ul>
+                        </>
+                    )}
+
+                    {activeTab === "set" && (
+                        <>
+                            {presetOptions.length > 1 && onUpdate ? (
+                                <div>
+                                    <div className={`mb-1.5 ${SECTION_TITLE}`} id="details-variant-label">{t("details.setVariant")}</div>
+                                    <Select value={selectedPresetId} onValueChange={applyPreset}>
+                                        <SelectTrigger aria-labelledby="details-variant-label" className="w-full border-zinc-300 bg-white text-base font-semibold !h-12 dark:border-zinc-700 dark:bg-zinc-900">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent className="z-[10000]">
+                                            {presetOptions.map((preset) => (
+                                                <SelectItem key={preset.id} value={preset.id} className="min-h-11 text-base">
+                                                    {preset.id === ALGORITHM_PRESET_ID ? t("details.recommended") : preset.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                 </div>
                             ) : null}
 
-                            <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                                <div className="mb-3 flex items-center justify-between gap-3">
-                                    <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-500">{t("details.strategicRole")}</h4>
-                                    {presetOptions.length > 1 && onUpdate ? (
-                                        <Select value={selectedPresetId} onValueChange={applyPreset}>
-                                            <SelectTrigger className="h-9 min-w-[180px] border-zinc-300 text-xs font-bold uppercase dark:border-zinc-700">
-                                                <SelectValue placeholder={algorithmPreset.label} />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {presetOptions.map((preset) => (
-                                                    <SelectItem key={preset.id} value={preset.id}>{preset.label}</SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                    ) : (
-                                        <Badge variant="outline">
-                                            {selectedPresetId === ALGORITHM_PRESET_ID
-                                                ? algorithmPreset.label
-                                                : selectedPresetId.startsWith("role.")
-                                                    ? t(selectedPresetId)
-                                                    : getTranslatedCompetitiveSetLabel(selectedPresetId, lang)}
-                                        </Badge>
-                                    )}
-                                </div>
-                                <p className="text-sm font-medium leading-relaxed text-zinc-700 dark:text-zinc-300">{strategicDescription}</p>
-                            </div>
+                            {loading ? <MovesSkeleton /> : (
+                                <>
+                                    <section aria-label={t("analysis.pokemonMoves")} className="space-y-2">
+                                        {activeDetails.moves.map((move, index) => {
+                                            if (move.name === "Ghost" || move.label === "Ghost") return null;
+                                            const Category = CATEGORY_ICONS[move.category] ?? StatusIcon;
+                                            const typeLabel = t(`type.${move.type.toLowerCase()}`);
 
-                            <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                                <div className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-zinc-500">{t("analysis.quickGuide")}</div>
-                                <div className="mb-3">
-                                    <Badge className="border-0 bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
-                                        {primaryFunctionLabel}
-                                    </Badge>
-                                </div>
-                                <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{memberSummary}</p>
-                            </div>
+                                            return (
+                                                <details key={`${move.name}-${index}`} className={`group ${CARD}`}>
+                                                    <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-2xl px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 [&::-webkit-details-marker]:hidden">
+                                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
+                                                            <TypeGlyph type={move.type} className="h-5 w-5" />
+                                                        </span>
+                                                        <span className="min-w-0 flex-1">
+                                                            <span className="block text-base font-bold leading-tight">{move.label}</span>
+                                                            <span className="mt-0.5 flex items-center gap-1.5 text-[13px] text-zinc-600 dark:text-zinc-400">
+                                                                {typeLabel} ·
+                                                                <Category className="h-3.5 w-3.5" />
+                                                                {translateCategory(move.category, t)}
+                                                            </span>
+                                                        </span>
+                                                        <span className="text-right text-base font-black tabular-nums">
+                                                            {move.basePower || "—"}
+                                                            <span className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400">{t("details.power")}</span>
+                                                        </span>
+                                                        <ChevronDown className="h-5 w-5 shrink-0 text-zinc-500 transition-transform group-open:rotate-180" aria-hidden="true" />
+                                                    </summary>
+                                                    <div className="border-t border-zinc-200 px-4 py-3 text-[15px] leading-relaxed text-zinc-700 dark:border-zinc-800 dark:text-zinc-300">
+                                                        <p>{move.desc || t("details.noDesc")}</p>
+                                                        <p className="mt-2 text-[13px] font-semibold text-zinc-600 dark:text-zinc-400">
+                                                            {t("details.accuracy")} {move.accuracy === true || move.accuracy === null ? "—" : `${move.accuracy}%`} · PP {move.pp || "—"}
+                                                        </p>
+                                                    </div>
+                                                </details>
+                                            );
+                                        })}
+                                    </section>
 
-                            <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                                <h4 className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-zinc-500">{t("details.recommendedBuild")}</h4>
-                                <div className="mb-3 flex items-center justify-between gap-3">
-                                    <span className="text-xs font-semibold text-zinc-500">{t("details.nature")}</span>
-                                    <span className="text-sm font-bold">{displayNature ? t(`nature.${displayNature.toLowerCase()}`) : t("nature.serious")}</span>
-                                </div>
-                                <div className="rounded-xl border border-zinc-100 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-950/50">
-                                    <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.15em] text-zinc-500">{t("details.evs")}</div>
-                                    <div className="font-mono text-sm font-bold">{displayEvs}</div>
-                                </div>
-                            </div>
-
-                            {activeDetails.item && (
-                                <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                                    <HoverInfo title={activeDetails.item.label} description={activeDetails.item.desc}>
-                                        <div className="flex items-center gap-3">
-                                            <ItemIcon item={activeDetails.item.name} size={28} />
-                                            <div>
-                                                <div className="text-[11px] font-bold uppercase tracking-[0.15em] text-zinc-500">{t("details.heldItem")}</div>
-                                                <div className="text-sm font-semibold">{activeDetails.item.label}</div>
+                                    {activeDetails.item && (
+                                        <section className={`${CARD} flex gap-3 p-4`}>
+                                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800">
+                                                <ItemIcon item={activeDetails.item.name} size={28} />
+                                            </span>
+                                            <div className="min-w-0">
+                                                <h3 className={SECTION_TITLE}>{activeDetails.item.label}</h3>
+                                                <p className="text-[13px] text-zinc-500 dark:text-zinc-400">{t("details.heldItem")}</p>
+                                                {activeDetails.item.desc && (
+                                                    <p className="mt-1 text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">{activeDetails.item.desc}</p>
+                                                )}
                                             </div>
-                                        </div>
-                                    </HoverInfo>
-                                </div>
+                                        </section>
+                                    )}
+
+                                    <section className={`${CARD} p-4`}>
+                                        <h3 className={SECTION_TITLE}>{t("details.abilities")}</h3>
+                                        <ul className="mt-2 space-y-2">
+                                            {activeDetails.abilities.map((ability) => (
+                                                <li
+                                                    key={ability.slot}
+                                                    className={`rounded-xl border p-3 ${
+                                                        ability.selected
+                                                            ? "border-2 border-zinc-900 dark:border-zinc-100"
+                                                            : "border-zinc-200 dark:border-zinc-800"
+                                                    }`}
+                                                >
+                                                    <p className="font-bold">
+                                                        {ability.label}
+                                                        <span className="ml-2 text-[13px] font-semibold text-zinc-500 dark:text-zinc-400">
+                                                            {ability.selected ? `✓ ${t("details.selected")}` : getAbilitySlotLabel(ability.slot, lang)}
+                                                        </span>
+                                                    </p>
+                                                    {ability.desc && (
+                                                        <p className="mt-1 text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">{ability.desc}</p>
+                                                    )}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </section>
+                                </>
                             )}
+
+                            <dl className={`${CARD} divide-y divide-zinc-200 px-4 dark:divide-zinc-800`}>
+                                <div className="flex items-center justify-between gap-3 py-3">
+                                    <dt className="text-sm text-zinc-600 dark:text-zinc-400">{t("details.nature")}</dt>
+                                    <dd className="font-bold">{displayNature ? t(`nature.${displayNature.toLowerCase()}`) : t("nature.serious")}</dd>
+                                </div>
+                                <div className="flex items-center justify-between gap-3 py-3">
+                                    <dt className="text-sm text-zinc-600 dark:text-zinc-400">EVs</dt>
+                                    <dd className="text-right font-bold">{displayEvs}</dd>
+                                </div>
+                            </dl>
+                        </>
+                    )}
+
+                    {activeTab === "stats" && (
+                        <>
+                            <section className={`${CARD} p-4`}>
+                                <h3 className={SECTION_TITLE}>{t("details.baseStats")}</h3>
+                                <dl className="mt-3 space-y-3">
+                                    {Object.entries(stats).map(([stat, value]) => (
+                                        <div key={stat} className="flex items-center gap-3">
+                                            <dt className="w-10 text-[13px] font-bold uppercase text-zinc-600 dark:text-zinc-400">{stat}</dt>
+                                            <dd className="flex flex-1 items-center gap-3">
+                                                <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800" aria-hidden="true">
+                                                    <span className="block h-full rounded-full bg-zinc-900 dark:bg-zinc-100" style={{ width: `${Math.min(value / 2.55, 100)}%` }} />
+                                                </span>
+                                                <span className="w-9 text-right text-base font-bold tabular-nums">{value}</span>
+                                            </dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                            </section>
 
                             {activeDetails.smogonUrl ? (
                                 <a
                                     href={activeDetails.smogonUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="flex items-center justify-center gap-2 rounded-2xl border border-violet-200 bg-violet-50 p-4 shadow-sm transition-colors hover:bg-violet-100 dark:border-violet-900/30 dark:bg-violet-900/10 dark:hover:bg-violet-900/20"
+                                    className={`${CARD} flex min-h-12 items-center justify-center gap-2 px-4 text-base font-bold`}
                                 >
-                                    <svg className="h-5 w-5 text-violet-600 dark:text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                                    </svg>
-                                    <span className="text-sm font-bold text-violet-700 dark:text-violet-300">
-                                        {lang === "es" ? "Ver en Smogon" : "View on Smogon"}
-                                    </span>
+                                    <ExternalLink className="h-5 w-5" aria-hidden="true" />
+                                    {t("details.viewOnSmogon")}
                                 </a>
                             ) : null}
-
-                            <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                                <h4 className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-zinc-500">{t("details.abilities")}</h4>
-                                <div className="flex flex-wrap gap-2">
-                                    {activeDetails.abilities.map((ability) => (
-                                        <HoverInfo
-                                            key={ability.slot}
-                                            title={ability.label}
-                                            description={ability.desc}
-                                        >
-                                            <div
-                                                className={`rounded-xl border px-3 py-2 text-sm transition-colors ${
-                                                    ability.selected
-                                                        ? "border-sky-400 bg-sky-50 text-sky-950 shadow-sm dark:border-sky-500/70 dark:bg-sky-500/10 dark:text-sky-100"
-                                                        : "border-zinc-200 bg-zinc-50 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950/50 dark:text-zinc-100"
-                                                }`}
-                                            >
-                                                <div className="flex items-start justify-between gap-3">
-                                                    <div className="min-w-0">
-                                                        <div
-                                                            className={`text-[10px] font-bold uppercase tracking-[0.18em] ${
-                                                                ability.selected ? "text-sky-700 dark:text-sky-300" : "text-zinc-500"
-                                                            }`}
-                                                        >
-                                                            {getAbilitySlotLabel(ability.slot, lang)}
-                                                        </div>
-                                                        <div className="truncate font-semibold">
-                                                            {ability.label}
-                                                        </div>
-                                                    </div>
-                                                    {ability.selected ? (
-                                                        <span className="rounded-full border border-sky-300 bg-white/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-sky-700 dark:border-sky-400/40 dark:bg-sky-950/70 dark:text-sky-200">
-                                                            {getSelectedAbilityLabel(lang)}
-                                                        </span>
-                                                    ) : null}
-                                                </div>
-                                            </div>
-                                        </HoverInfo>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {(entryPoints.length > 0 || decisionRules.length > 0) && (
-                                <div className="grid gap-4 sm:grid-cols-2">
-                                    {entryPoints.length > 0 && (
-                                        <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                                            <h4 className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-zinc-500">{t("details.entryPoints")}</h4>
-                                            <div className="space-y-2">
-                                                {entryPoints.map((tip, index) => (
-                                                    <div key={`${tip}-${index}`} className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
-                                                        {tip}
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {decisionRules.length > 0 && (
-                                        <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                                            <h4 className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-zinc-500">{t("analysis.decisionRules")}</h4>
-                                            <div className="space-y-2">
-                                                {decisionRules.map((tip, index) => (
-                                                    <div key={`${tip}-${index}`} className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
-                                                        {tip}
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="space-y-4">
-                            <div className="grid gap-3 sm:grid-cols-2">
-                                {activeDetails.moves.map((move, index) => {
-                                    if (move.name === "Ghost" || move.label === "Ghost") return null;
-
-                                    return (
-                                        <div key={`${move.name}-${index}`} className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                                            <div className="mb-2 flex items-start justify-between gap-2">
-                                                <div className="text-base font-bold">{move.label}</div>
-                                                <Badge className={`${getTypeColorClass(move.type)} border-0 text-white`}>
-                                                    {move.type}
-                                                </Badge>
-                                            </div>
-                                            <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-zinc-500">
-                                                <CategoryIcon category={move.category} />
-                                                <span>{translateCategory(move.category, t)}</span>
-                                                <span>PWR {move.basePower ?? "—"}</span>
-                                                <span>ACC {move.accuracy === true ? "—" : `${move.accuracy}%`}</span>
-                                                <span>PP {move.pp || "—"}</span>
-                                            </div>
-                                            <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                                                {move.desc || t("details.noDesc")}
-                                            </p>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-
-                            <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                                <h4 className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-zinc-500">{t("details.baseStats")}</h4>
-                                <div className="space-y-2">
-                                    {Object.entries(stats).map(([stat, value]) => (
-                                        <div key={stat} className="flex items-center gap-2">
-                                            <span className="w-12 text-[11px] font-bold uppercase text-zinc-500">{stat}</span>
-                                            <div className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
-                                                <div className="h-full rounded-full bg-blue-500" style={{ width: `${Math.min(value / 2.55, 100)}%` }} />
-                                            </div>
-                                            <span className="w-8 text-right text-xs font-bold">{value}</span>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 dark:border-blue-900/30 dark:bg-blue-900/10">
-                                    <h4 className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-blue-700 dark:text-blue-400">{t("analysis.preserve")}</h4>
-                                    <div className="space-y-2">
-                                        {preserveTips.map((tip, index) => (
-                                            <div key={`${tip}-${index}`} className="text-sm leading-relaxed text-blue-800 dark:text-blue-300">{tip}</div>
-                                        ))}
-                                        {preserveTips.length === 0 && (
-                                            <div className="text-xs italic text-blue-700/80 dark:text-blue-500">{t("analysis.noneDetected")}</div>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/30 dark:bg-amber-900/10">
-                                    <h4 className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-amber-700 dark:text-amber-400">{t("analysis.avoid")}</h4>
-                                    <div className="space-y-2">
-                                        {avoidTips.map((tip, index) => (
-                                            <div key={`${tip}-${index}`} className="text-sm leading-relaxed text-amber-800 dark:text-amber-300">{tip}</div>
-                                        ))}
-                                        {avoidTips.length === 0 && (
-                                            <div className="text-xs italic text-amber-700/80 dark:text-amber-500">{t("analysis.noneDetected")}</div>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <div className="rounded-2xl border border-green-200 bg-green-50 p-4 dark:border-green-900/30 dark:bg-green-900/10">
-                                    <h4 className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-green-700 dark:text-green-400">{t("details.bestTeammates")}</h4>
-                                    <div className="space-y-2">
-                                        {(pokemon.analysis?.teammates || []).map((tm, index) => typeof tm === "string" ? (
-                                            <div key={`${tm}-${index}`} className="text-sm font-semibold text-green-700 dark:text-green-400">{tm}</div>
-                                        ) : (
-                                            <div key={`${tm.name}-${tm.reason ?? "teammate"}-${index}`} className="rounded-xl border border-white/60 bg-white/80 px-3 py-2 text-sm dark:border-zinc-800 dark:bg-zinc-900/50">
-                                                <div className="font-semibold">{tm.name}</div>
-                                                {tm.reason && <div className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">{tm.reason.split(";")[0]}</div>}
-                                            </div>
-                                        ))}
-                                        {(!pokemon.analysis?.teammates || pokemon.analysis.teammates.length === 0) && (
-                                            <div className="text-xs italic text-green-700/80 dark:text-green-500">{t("details.noSynergies")}</div>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className="rounded-2xl border border-red-200 bg-red-50 p-4 dark:border-red-900/30 dark:bg-red-900/10">
-                                    <h4 className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-red-700 dark:text-red-400">{t("details.threats")}</h4>
-                                    <div className="space-y-2">
-                                        {(pokemon.analysis?.checks || [t("details.fasterThreats"), t("details.priority")]).map((check, index) => (
-                                            <div key={`${check}-${index}`} className="text-sm font-semibold text-red-700 dark:text-red-400">{check}</div>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-
-                            {pokemon.analysis?.synergyTip && (
-                                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900/30 dark:bg-emerald-900/10">
-                                    <h4 className="mb-2 text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-400">
-                                        {t("analysis.synergyTip")}
-                                    </h4>
-                                    <div className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
-                                        {pokemon.analysis.synergyTip.headline}
-                                    </div>
-                                    <div className="mt-1 text-sm leading-relaxed text-emerald-700 dark:text-emerald-400">
-                                        {pokemon.analysis.synergyTip.detail}
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                )}
+                        </>
+                    )}
+                </div>
             </DialogContent>
         </Dialog>
     );

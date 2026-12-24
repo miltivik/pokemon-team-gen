@@ -12,29 +12,9 @@ import { getPokemonSpriteUrl } from "@/lib/pokemon-sprites";
 import { useTranslation } from "@/lib/i18n";
 import { getTranslatedItemLabel, getTranslatedMoveLabel } from "@/lib/pokemon-translations";
 import { getStrategicRoleLabel } from "@/lib/strategic-role-label";
-import { Info } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { TypeGlyph, TypeTag } from "./TypeTag";
 import { ItemIcon } from "./ItemIcon";
-
-const TYPE_BG_COLORS: Record<string, string> = {
-    bug: "#92BC2C",
-    dark: "#595761",
-    dragon: "#0C69C8",
-    electric: "#F2D94E",
-    fairy: "#EE90E6",
-    fighting: "#D3425F",
-    fire: "#FBA54C",
-    flying: "#A1BBEC",
-    ghost: "#5F6DBC",
-    grass: "#5FBD58",
-    ground: "#DA7C4D",
-    ice: "#75D0C1",
-    normal: "#A0A29F",
-    poison: "#B763CF",
-    psychic: "#FA8581",
-    rock: "#C9BB8A",
-    steel: "#5695A3",
-    water: "#539DDF",
-};
 
 const EMPTY_STATS = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
 
@@ -89,25 +69,6 @@ function getRole(stats: BaseStats) {
     return "Utility / Balanced";
 }
 
-function getStatLabel(name: string) {
-    switch (name) {
-        case "hp":
-            return "HP";
-        case "atk":
-            return "Atk";
-        case "def":
-            return "Def";
-        case "spa":
-            return "SpA";
-        case "spd":
-            return "SpD";
-        case "spe":
-            return "Spe";
-        default:
-            return name;
-    }
-}
-
 export function PokemonCard({ pokemon, onSelect, onPrefetchDetails }: PokemonCardProps) {
     const { t, lang } = useTranslation();
     const summary = getPokemonSummary(pokemon.name);
@@ -153,128 +114,75 @@ export function PokemonCard({ pokemon, onSelect, onPrefetchDetails }: PokemonCar
         <button
             type="button"
             aria-haspopup="dialog"
-            aria-label={`Open details for ${pokemon.name}`}
+            aria-label={t("details.openFor", { name: pokemon.name })}
             onClick={onSelect}
             onFocus={onPrefetchDetails}
             onPointerEnter={onPrefetchDetails}
-            className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white p-3 text-left shadow-sm transition-all hover:z-10 hover:scale-[1.02] hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
+            className="flex h-full w-full cursor-pointer flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-3 text-left shadow-sm transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:focus-visible:ring-zinc-100"
         >
-            <div className="relative mb-1 aspect-square shrink-0 overflow-hidden rounded-md bg-zinc-100 dark:bg-zinc-800">
-                <Image
-                    src={displayImage}
-                    alt={pokemon.name}
-                    fill
-                    sizes="(max-width: 640px) 44vw, (max-width: 768px) 30vw, 220px"
-                    className="object-contain p-2 transition-transform group-hover:scale-110"
-                />
-                <div className="absolute right-1 top-1 opacity-0 transition-opacity group-hover:opacity-100">
-                    <span className="inline-flex rounded bg-blue-600 px-1 py-0.5 text-[10px] font-bold text-white shadow-md">
-                        <Info className="h-3 w-3" />
-                    </span>
+            <div className="flex w-full items-center gap-3 sm:flex-col sm:text-center">
+                <div className="relative h-24 w-24 shrink-0 rounded-xl bg-zinc-100 sm:aspect-square sm:h-auto sm:w-full dark:bg-zinc-800">
+                    <Image
+                        src={displayImage}
+                        alt=""
+                        fill
+                        sizes="(max-width: 640px) 96px, (max-width: 768px) 44vw, 260px"
+                        className="object-contain p-1.5"
+                    />
                 </div>
-            </div>
 
-            <div className="flex flex-1 flex-col space-y-1">
-                <div className="text-center">
-                    <h3 className="text-base font-bold capitalize leading-tight text-zinc-900 dark:text-zinc-50">
+                <div className="min-w-0 flex-1 sm:w-full sm:flex-none">
+                    <h3 className="truncate text-lg font-black capitalize leading-tight text-zinc-900 dark:text-zinc-50">
                         {pokemon.name}
                     </h3>
-                    <div className="mt-1 flex items-center justify-center gap-1 text-[8px] font-bold uppercase tracking-widest">
-                        <span className="rounded bg-zinc-100 px-1 py-0.5 text-[7px] text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
-                            BST {bst}
-                        </span>
-                        <span className="rounded bg-blue-50 px-1 py-0.5 text-[7px] text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
-                            {currentRoleLabel}
-                        </span>
+                    <p className="mt-0.5 text-[13px] leading-snug text-zinc-600 dark:text-zinc-400">
+                        {currentRoleLabel} · BST {bst}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1.5 sm:justify-center">
+                        {displayTypes.map((type) => (
+                            <TypeTag key={type} type={type} label={t(`type.${type.toLowerCase()}`)} />
+                        ))}
                     </div>
                 </div>
 
-                <div className="flex flex-wrap justify-center gap-1">
-                    {displayTypes.map((type) => (
-                        <span
-                            key={type}
-                            className="rounded-full px-1.5 py-0.5 text-[9px] font-bold capitalize text-white shadow-sm"
-                            style={{ backgroundColor: TYPE_BG_COLORS[type.toLowerCase()] || "#999" }}
-                        >
-                            {t(`type.${type.toLowerCase()}`)}
-                        </span>
-                    ))}
-                </div>
+                <ChevronRight className="h-5 w-5 shrink-0 text-zinc-500 sm:hidden" aria-hidden="true" />
+            </div>
+
+            <div className="w-full border-t border-zinc-200 pt-3 dark:border-zinc-800">
+                <ul className="grid grid-cols-2 gap-x-3 gap-y-2" aria-label={t("analysis.pokemonMoves")}>
+                    {moves.length > 0 ? (
+                        moves.slice(0, 4).map((move, index) => {
+                            const moveName = getMoveName(move);
+                            const translatedMoveName = getTranslatedMoveLabel(moveName, lang);
+                            if (moveName === "Ghost" || moveName === "Fantasma") return null;
+
+                            const moveType = getMoveType(move);
+
+                            return (
+                                <li
+                                    key={`${moveName}-${index}`}
+                                    className="flex min-w-0 items-center gap-1.5 text-[13px] text-zinc-800 dark:text-zinc-200"
+                                >
+                                    {moveType ? (
+                                        <TypeGlyph type={moveType} className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
+                                    ) : null}
+                                    <span className="truncate">{translatedMoveName}</span>
+                                </li>
+                            );
+                        })
+                    ) : (
+                        <li className="col-span-2 text-[13px] text-zinc-500 dark:text-zinc-400">
+                            {t("details.moveUnavailable")}
+                        </li>
+                    )}
+                </ul>
 
                 {pokemon.item && (
-                    <div className="mx-auto flex w-fit items-center justify-center gap-1 rounded border border-amber-200/50 bg-amber-50 px-1 py-0.5 text-[9px] font-medium text-zinc-600 dark:border-amber-800/30 dark:bg-amber-900/20 dark:text-zinc-400">
-                        <ItemIcon item={pokemon.item} size={12} />
-                        <span className="max-w-[70px] truncate">
-                            {getTranslatedItemLabel(pokemon.item, lang)}
-                        </span>
-                    </div>
-                )}
-
-                <div className="rounded bg-zinc-100 p-1.5 text-xs dark:bg-zinc-950">
-                    <p className="mb-0.5 text-[9px] font-bold uppercase text-zinc-400">
-                        {t("analysis.pokemonMoves")}
+                    <p className="mt-2 flex items-center gap-1.5 text-[13px] text-zinc-600 dark:text-zinc-400">
+                        <ItemIcon item={pokemon.item} size={18} />
+                        <span className="truncate">{getTranslatedItemLabel(pokemon.item, lang)}</span>
                     </p>
-                    <div className="grid grid-cols-2 gap-0.5">
-                        {moves.length > 0 ? (
-                            moves.slice(0, 4).map((move, index) => {
-                                const moveName = getMoveName(move);
-                                const translatedMoveName = getTranslatedMoveLabel(moveName, lang);
-                                if (moveName === "Ghost" || moveName === "Fantasma") return null;
-
-                                const moveType = getMoveType(move);
-
-                                return (
-                                    <div
-                                        key={`${moveName}-${index}`}
-                                        className="flex min-w-0 items-center gap-1 truncate text-[10px] text-zinc-700 dark:text-zinc-300"
-                                        title={translatedMoveName}
-                                    >
-                                        {moveType ? (
-                                            <span
-                                                className="flex h-4 w-4 min-w-4 flex-shrink-0 items-center justify-center rounded-full"
-                                                style={{
-                                                    backgroundColor:
-                                                        TYPE_BG_COLORS[moveType.toLowerCase()] || "#999",
-                                                }}
-                                            >
-                                                <Image
-                                                    src={`/icons/types/${moveType.toLowerCase()}.svg`}
-                                                    alt=""
-                                                    width={10}
-                                                    height={10}
-                                                    className="object-contain"
-                                                />
-                                            </span>
-                                        ) : (
-                                            <span className="h-1 w-1 flex-shrink-0 rounded-full bg-zinc-400" />
-                                        )}
-                                        <span className="truncate">{translatedMoveName}</span>
-                                    </div>
-                                );
-                            })
-                        ) : (
-                            <span className="col-span-2 text-[10px] text-zinc-500 dark:text-zinc-400">
-                                {t("details.moveUnavailable")}
-                            </span>
-                        )}
-                    </div>
-                </div>
-
-                <div className="mt-auto grid grid-cols-2 gap-x-1 gap-y-0.5 rounded bg-zinc-50 p-1.5 text-[9px] dark:bg-zinc-800/50">
-                    <div className="col-span-2 mb-0.5 text-center font-mono text-[8px] uppercase tracking-wider text-zinc-400">
-                        {t("details.baseStats")}
-                    </div>
-                    {Object.entries(stats).map(([key, value]) => (
-                        <div key={key} className="flex items-center justify-between">
-                            <span className="text-[8px] font-medium uppercase text-zinc-500 dark:text-zinc-400">
-                                {getStatLabel(key)}
-                            </span>
-                            <span className="text-[9px] font-bold tabular-nums text-zinc-900 dark:text-zinc-200">
-                                {value}
-                            </span>
-                        </div>
-                    ))}
-                </div>
+                )}
             </div>
         </button>
     );

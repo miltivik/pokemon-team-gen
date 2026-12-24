@@ -3,17 +3,8 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
-import {
-    BookOpen,
-    Bug,
-    ChartColumn,
-    Copy,
-    ExternalLink,
-    Link2,
-    RefreshCw,
-    Save,
-    Settings2,
-} from "lucide-react";
+import { Bug, Copy, Link2, RefreshCw, Settings2 } from "lucide-react";
+import { GuideIcon, StatsIcon, TeamsIcon } from "@/components/icons/GameIcons";
 import { toast } from "sonner";
 import { PokemonCard } from "@/components/PokemonCard";
 import { BugReportDialog } from "@/components/BugReportDialog";
@@ -144,7 +135,7 @@ function EquipoPageSkeleton() {
                     ))}
                 </div>
 
-                <div className="mb-8 grid w-full max-w-5xl grid-cols-1 gap-10 pt-8 pb-32 sm:grid-cols-2 md:grid-cols-3">
+                <div className="mb-8 grid w-full max-w-5xl grid-cols-1 gap-3 pt-4 sm:grid-cols-2 sm:gap-5 md:grid-cols-3">
                     {Array.from({ length: 6 }, (_, index) => (
                         <PokemonCardSkeleton key={index} index={index} />
                     ))}
@@ -418,12 +409,12 @@ export function EquipoPageClient({ expectsTeam }: EquipoPageClientProps) {
                     <AdHero />
                 </section>
 
-                <div className="flex flex-wrap items-center justify-center gap-3">
+                <div className="grid w-full max-w-sm grid-cols-2 gap-2 sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center sm:gap-3 [&_button]:h-11 [&_button]:w-full sm:[&_button]:w-auto [&>a]:flex">
                     {generationOptions && (
                         <Button
                             onClick={handleRegenerate}
                             disabled={isRegenerating}
-                            className="gap-2 bg-blue-600 font-semibold text-white shadow-sm hover:bg-blue-700"
+                            className="col-span-2 gap-2 bg-zinc-900 font-semibold text-white shadow-sm hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
                         >
                             <RefreshCw className={`h-4 w-4 ${isRegenerating ? "animate-spin" : ""}`} />
                             {isRegenerating
@@ -438,7 +429,7 @@ export function EquipoPageClient({ expectsTeam }: EquipoPageClientProps) {
                             variant="secondary"
                             className="gap-2 bg-zinc-200 font-semibold text-zinc-900 shadow-sm hover:bg-zinc-300 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
                         >
-                            <ChartColumn className="h-4 w-4" />
+                            <StatsIcon className="size-4" />
                             {t("nav.analysis")}
                         </Button>
                     </Link>
@@ -463,7 +454,7 @@ export function EquipoPageClient({ expectsTeam }: EquipoPageClientProps) {
                         variant="outline"
                         className="gap-2 border-zinc-300 font-medium dark:border-zinc-700"
                     >
-                        <Save className="h-4 w-4" />
+                        <TeamsIcon className="size-4" />
                         {t("app.saveTeam")}
                     </Button>
                     <Link href={lang === "es" ? "/es/configurar" : "/configurar"}>
@@ -495,7 +486,7 @@ export function EquipoPageClient({ expectsTeam }: EquipoPageClientProps) {
                     <AdBanner />
                 </section>
 
-                <div className="mb-8 grid w-full max-w-5xl grid-cols-1 gap-10 pt-8 pb-32 sm:grid-cols-2 md:grid-cols-3">
+                <div className="mb-8 grid w-full max-w-5xl grid-cols-1 gap-3 pt-4 sm:grid-cols-2 sm:gap-5 md:grid-cols-3">
                     {team.map((pokemon, index) => (
                         <PokemonCard
                             key={`${pokemon.name}-${index}`}
@@ -506,90 +497,56 @@ export function EquipoPageClient({ expectsTeam }: EquipoPageClientProps) {
                     ))}
                 </div>
 
-                <AdInline />
-
                 {resolvedGameplan && (
-                    <div className="mt-8 w-full max-w-4xl space-y-4 py-8">
-                        <h3 className="text-center text-xl font-bold dark:text-white">
+                    <section className="w-full max-w-2xl space-y-3" aria-labelledby="gameplan-title">
+                        <h2 id="gameplan-title" className="text-xl font-black text-zinc-900 dark:text-zinc-50">
                             {t("gameplan.title")}
-                        </h3>
+                        </h2>
+
                         {resolvedTeamGuide && (
-                            <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                                <div className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-500">
-                                    {t("analysis.quickGuide")}
-                                </div>
-                                <p className="mt-2 text-sm font-medium leading-relaxed text-zinc-700 dark:text-zinc-300">
+                            <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+                                <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-50">
+                                    {resolvedTeamGuide.overview.identity}
+                                </h3>
+                                <p className="mt-1 text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">
                                     {resolvedTeamGuide.overview.identitySummary}
                                 </p>
-                                {resolvedTeamGuide.generalTips.length > 0 && (
-                                    <div className="mt-4 grid gap-2 md:grid-cols-2">
-                                        {resolvedTeamGuide.generalTips.slice(0, 2).map((tip) => (
-                                            <div
-                                                key={tip}
-                                                className="rounded-xl border border-zinc-100 bg-zinc-50 px-3 py-2 text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950/50 dark:text-zinc-400"
-                                            >
-                                                {tip}
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
                             </div>
                         )}
-                        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                            <div className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                                <div className="flex items-center gap-2">
-                                    <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-rose-500" />
-                                    <h4 className="text-lg font-bold text-rose-600 dark:text-rose-400">
-                                        {t("gameplan.early")}
-                                    </h4>
-                                </div>
-                                <p className="text-sm font-semibold leading-relaxed text-zinc-800 dark:text-zinc-200">
-                                    {resolvedGameplan.early.summary}
-                                </p>
-                            </div>
 
-                            <div className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                                <div className="flex items-center gap-2">
-                                    <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-blue-500" />
-                                    <h4 className="text-lg font-bold text-blue-600 dark:text-blue-400">
-                                        {t("gameplan.mid")}
-                                    </h4>
-                                </div>
-                                <p className="text-sm font-semibold leading-relaxed text-zinc-800 dark:text-zinc-200">
-                                    {resolvedGameplan.mid.summary}
-                                </p>
-                            </div>
+                        <ol className="divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+                            {([
+                                ["gameplan.early", resolvedGameplan.early.summary],
+                                ["gameplan.mid", resolvedGameplan.mid.summary],
+                                ["gameplan.late", resolvedGameplan.late.summary],
+                            ] as const).map(([titleKey, text], index) => (
+                                <li key={titleKey} className="flex gap-3 p-4">
+                                    <span
+                                        aria-hidden="true"
+                                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-sm font-black text-white dark:bg-zinc-100 dark:text-zinc-900"
+                                    >
+                                        {index + 1}
+                                    </span>
+                                    <div className="min-w-0">
+                                        <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-50">{t(titleKey)}</h3>
+                                        <p className="mt-1 text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">{text}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
 
-                            <div className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                                <div className="flex items-center gap-2">
-                                    <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-emerald-500" />
-                                    <h4 className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
-                                        {t("gameplan.late")}
-                                    </h4>
-                                </div>
-                                <p className="text-sm font-semibold leading-relaxed text-zinc-800 dark:text-zinc-200">
-                                    {resolvedGameplan.late.summary}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
+                        <TeamExplanation team={team} format={format} guide={resolvedTeamGuide} />
+
+                        <Link href="/analisis" className="block">
+                            <Button variant="outline" className="h-12 w-full gap-2 rounded-2xl border-zinc-300 text-base font-bold dark:border-zinc-700">
+                                <StatsIcon className="size-5" />
+                                {t("analysis.detailedStrategy")}
+                            </Button>
+                        </Link>
+                    </section>
                 )}
 
-                <div className="pt-4 text-center">
-                    <Link href="/analisis">
-                        <Button
-                            variant="outline"
-                            className="gap-2 border-emerald-300 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-700 dark:text-emerald-400 dark:hover:bg-emerald-950/30"
-                        >
-                            <ExternalLink className="h-4 w-4" />
-                            {t("analysis.detailedStrategy")}
-                        </Button>
-                    </Link>
-                </div>
-
-                <section className="w-full max-w-4xl py-8">
-                    <TeamExplanation team={team} format={format} guide={resolvedTeamGuide} />
-                </section>
+                <AdInline />
 
                 <section className="w-full max-w-4xl py-8">
                     <SimilarTeams format={format} teamTypes={teamTypes} />
@@ -606,19 +563,19 @@ export function EquipoPageClient({ expectsTeam }: EquipoPageClientProps) {
                     <div className="flex flex-wrap justify-center gap-3">
                         <Link href={`/guides/${format === "gen9vgc2026f" || format === "gen9vgc2026regi" ? "vgc" : "gen9-ou"}`}>
                             <Button variant="outline" size="sm">
-                                <BookOpen className="h-4 w-4" />
+                                <GuideIcon className="size-4" />
                                 {t("team.readGuide")}
                             </Button>
                         </Link>
                         <Link href="/tier-list">
                             <Button variant="outline" size="sm">
-                                <ChartColumn className="h-4 w-4" />
+                                <StatsIcon className="size-4" />
                                 {t("team.tierList")}
                             </Button>
                         </Link>
                         <Link href="/saved-teams">
                             <Button variant="outline" size="sm">
-                                <Save className="h-4 w-4" />
+                                <TeamsIcon className="size-4" />
                                 {t("team.saveTeam")}
                             </Button>
                         </Link>

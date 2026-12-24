@@ -4,18 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-    BookOpen,
-    Home,
-    Info,
-    Languages,
-    ListOrdered,
-    Menu,
-    Plus,
-    RefreshCw,
-    Save,
-    Sparkles,
-} from "lucide-react";
+import { Info, Languages, RefreshCw } from "lucide-react";
+import { GuideIcon, HomeIcon, MenuIcon, NewTeamIcon, StatsIcon, TeamsIcon } from "./icons/GameIcons";
 import { useTranslation } from "@/lib/i18n";
 import { useTeam } from "@/lib/team-context";
 import { getLocalizedPath } from "@/lib/i18n-shared";
@@ -73,6 +63,11 @@ export function Navbar() {
     const configurarPath = lang === "es" ? "/es/configurar" : "/configurar";
     const languageTarget = getLocalizedPath(pathname, lang === "en" ? "es" : "en");
 
+    const mobileItemClass = (active: boolean) =>
+        `flex min-h-12 w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-full text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+            active ? "bg-white text-zinc-900" : "text-zinc-300 hover:text-white"
+        }`;
+
     function navigateToLanguage() {
         if (!languageTarget) return;
 
@@ -125,7 +120,7 @@ export function Navbar() {
                                 }`}
                             >
                                 <span className="flex items-center gap-2">
-                                    <Home className="h-4 w-4" />
+                                    <HomeIcon className="h-4 w-4" />
                                     {t("nav.home")}
                                 </span>
                                 {(isHome) && (
@@ -145,7 +140,7 @@ export function Navbar() {
                                 }`}
                             >
                                 <span className="flex items-center gap-2">
-                                    <Sparkles className="h-4 w-4" />
+                                    <StatsIcon className="h-4 w-4" />
                                     {t("nav.analysis")}
                                 </span>
                                 {(pathname === "/analisis") && (
@@ -166,7 +161,7 @@ export function Navbar() {
                                     }`}
                                 >
                                     <span className="flex items-center gap-2">
-                                        <BookOpen className="h-4 w-4" />
+                                        <GuideIcon className="h-4 w-4" />
                                         {t("nav.guides")}
                                         <svg
                                             xmlns="http://www.w3.org/2000/svg"
@@ -200,7 +195,7 @@ export function Navbar() {
                                             onClick={() => setGuidesOpen(false)}
                                             role="menuitem"
                                         >
-                                            <BookOpen className="h-4 w-4" />
+                                            <GuideIcon className="h-4 w-4" />
                                             {t("guides.ouTitle")}
                                         </Link>
                                         <Link
@@ -209,7 +204,7 @@ export function Navbar() {
                                             onClick={() => setGuidesOpen(false)}
                                             role="menuitem"
                                         >
-                                            <BookOpen className="h-4 w-4" />
+                                            <GuideIcon className="h-4 w-4" />
                                             {t("guides.vgcTitle")}
                                         </Link>
                                         <Link
@@ -218,7 +213,7 @@ export function Navbar() {
                                             onClick={() => setGuidesOpen(false)}
                                             role="menuitem"
                                         >
-                                            <ListOrdered className="h-4 w-4" />
+                                            <StatsIcon className="h-4 w-4" />
                                             {t("guides.tierList")}
                                         </Link>
                                         <hr className="my-1 border-zinc-200 dark:border-zinc-700" />
@@ -252,7 +247,7 @@ export function Navbar() {
                                         : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
                                 }`}
                             >
-                                <Save className="h-4 w-4" />
+                                <TeamsIcon className="h-4 w-4" />
                                 <span className="hidden md:inline">{t("nav.savedTeams")}</span>
                                 <span className="md:hidden">{t("nav.teams")}</span>
                                 {isActive("/saved-teams") && (
@@ -267,7 +262,7 @@ export function Navbar() {
                             href={configurarPath}
                             className="hidden items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:bg-blue-700 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 sm:flex"
                         >
-                            <Sparkles className="h-4 w-4" />
+                            <NewTeamIcon className="h-4 w-4" />
                             {t("nav.generate")}
                         </Link>
 
@@ -307,7 +302,7 @@ export function Navbar() {
                             className="flex items-center gap-2 px-4 py-3 text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
                             onClick={() => setMobileMenuOpen(false)}
                         >
-                            <BookOpen className="h-4 w-4" />
+                            <GuideIcon className="h-4 w-4" />
                             {t("guides.ouTitle")}
                         </Link>
                         <Link
@@ -316,7 +311,7 @@ export function Navbar() {
                             className="flex items-center gap-2 px-4 py-3 text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
                             onClick={() => setMobileMenuOpen(false)}
                         >
-                            <BookOpen className="h-4 w-4" />
+                            <GuideIcon className="h-4 w-4" />
                             {t("guides.vgcTitle")}
                         </Link>
                         <Link
@@ -325,7 +320,7 @@ export function Navbar() {
                             className="flex items-center gap-2 px-4 py-3 text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
                             onClick={() => setMobileMenuOpen(false)}
                         >
-                            <ListOrdered className="h-4 w-4" />
+                            <StatsIcon className="h-4 w-4" />
                             {t("guides.tierList")}
                         </Link>
                         <hr className="my-2 border-zinc-200 dark:border-zinc-700" />
@@ -350,45 +345,42 @@ export function Navbar() {
                     </div>
                 )}
 
-                <div className="flex items-center gap-1 rounded-full border border-zinc-700 bg-zinc-900/95 px-2 py-2 shadow-2xl backdrop-blur-lg dark:bg-zinc-900/95">
+                <div className="flex items-stretch gap-1 rounded-full border border-zinc-700 bg-zinc-900/95 p-1.5 shadow-2xl backdrop-blur-lg">
                     <Link
                         href={homePath}
-                        aria-label={lang === "es" ? "Inicio" : "Home"}
-                        className={`rounded-full p-3 focus-visible:ring-2 focus-visible:ring-white ${
-                            pathname === "/" ? "bg-blue-600 text-white" : "text-zinc-400 hover:text-white"
-                        }`}
+                        aria-current={isHome ? "page" : undefined}
+                        className={mobileItemClass(isHome)}
                     >
-                        <Home className="h-5 w-5" />
+                        <HomeIcon className="h-6 w-6" />
+                        {lang === "es" ? "Inicio" : "Home"}
                     </Link>
                     <Link
                         href={configurarPath}
-                        aria-label={lang === "es" ? "Crear equipo" : "Create team"}
-                        className={`rounded-full p-3 focus-visible:ring-2 focus-visible:ring-white ${
-                            pathname === "/configurar" ? "bg-blue-600 text-white" : "text-zinc-400 hover:text-white"
-                        }`}
+                        aria-current={pathname === configurarPath ? "page" : undefined}
+                        className={mobileItemClass(pathname === configurarPath)}
                     >
-                        <Plus className="h-5 w-5" />
+                        <NewTeamIcon className="h-6 w-6" />
+                        {lang === "es" ? "Crear" : "Create"}
                     </Link>
                     <Link
-                        href="/saved-teams"
-                        aria-label={lang === "es" ? "Equipos guardados" : "Saved teams"}
-                        className={`rounded-full p-3 focus-visible:ring-2 focus-visible:ring-white ${
-                            pathname === "/saved-teams" ? "bg-cyan-600 text-white" : "text-zinc-400 hover:text-white"
-                        }`}
+                        href={"/saved-teams"}
+                        aria-current={pathname === "/saved-teams" ? "page" : undefined}
+                        className={mobileItemClass(pathname === "/saved-teams")}
                     >
-                        <Save className="h-5 w-5" />
+                        <TeamsIcon className="h-6 w-6" />
+                        {lang === "es" ? "Equipos" : "Teams"}
                     </Link>
                     <button
+                        type="button"
                         aria-label={lang === "es" ? "Menú" : "Menu"}
                         aria-expanded={mobileMenuOpen}
                         aria-controls="mobile-guides-menu"
                         aria-haspopup="menu"
                         onClick={() => setMobileMenuOpen((open) => !open)}
-                        className={`rounded-full p-3 focus-visible:ring-2 focus-visible:ring-white ${
-                            mobileMenuOpen ? "bg-orange-600 text-white" : "text-zinc-400 hover:text-white"
-                        }`}
+                        className={mobileItemClass(mobileMenuOpen)}
                     >
-                        <Menu className="h-5 w-5" />
+                        <MenuIcon className="h-6 w-6" />
+                        {lang === "es" ? "Menú" : "Menu"}
                     </button>
                 </div>
             </div>

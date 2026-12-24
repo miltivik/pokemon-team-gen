@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Copy, FileText, Link2, ListOrdered, Sparkles } from "lucide-react";
+import { ArrowLeft, Copy, FileText, Link2 } from "lucide-react";
+import { GuideIcon, NewTeamIcon, StatsIcon } from "@/components/icons/GameIcons";
 import { toast } from "sonner";
 import { AdBanner, AdHero, AdInline } from "@/components/monetization/Ads";
 import { ExportPageSkeleton } from "@/components/page-skeletons";
@@ -147,13 +148,13 @@ export function ExportarPageClient({ expectsTeam }: ExportarPageClientProps) {
                     </Link>
                     <Link href="/analisis">
                         <Button variant="outline" className="gap-2">
-                            <Sparkles className="h-4 w-4" />
+                            <StatsIcon className="h-4 w-4" />
                             {t("nav.analysis")}
                         </Button>
                     </Link>
                     <Link href="/configurar">
                         <Button className="gap-2 bg-blue-600 text-white hover:bg-blue-700">
-                            <Sparkles className="h-4 w-4" />
+                            <NewTeamIcon className="h-4 w-4" />
                             {t("app.generateAnother")}
                         </Button>
                     </Link>
@@ -164,13 +165,13 @@ export function ExportarPageClient({ expectsTeam }: ExportarPageClientProps) {
                     <div className="flex flex-wrap justify-center gap-3">
                         <Link href={`/guides/${format === "gen9vgc2026f" || format === "gen9vgc2026regi" ? "vgc" : "gen9-ou"}`}>
                             <Button variant="outline" size="sm" className="gap-2">
-                                <BookOpen className="h-4 w-4" />
+                                <GuideIcon className="h-4 w-4" />
                                 {t("export.readGuide")}
                             </Button>
                         </Link>
                         <Link href="/tier-list">
                             <Button variant="outline" size="sm" className="gap-2">
-                                <ListOrdered className="h-4 w-4" />
+                                <StatsIcon className="h-4 w-4" />
                                 {t("export.tierList")}
                             </Button>
                         </Link>

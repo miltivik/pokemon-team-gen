@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown, Rocket } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { NewTeamIcon } from "@/components/icons/GameIcons";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/lib/i18n";
 import { formatPercentage } from "@/lib/format-percent";
@@ -35,7 +36,7 @@ export function GuideHero({
                 className="gap-2 rounded-full bg-blue-600 px-8 font-semibold text-white hover:bg-blue-700"
             >
                 <Link href={ctaHref}>
-                    <Rocket className="h-4 w-4" />
+                    <NewTeamIcon className="h-4 w-4" />
                     {t("guides.generateTeam")}
                 </Link>
             </Button>

@@ -1,14 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import {
-    BookOpen,
-    Flame,
-    MoonStar,
-    Rocket,
-    Trophy,
-    Wind,
-} from "lucide-react";
+import { BookOpen, Flame, MoonStar, Trophy, Wind } from "lucide-react";
+import { NewTeamIcon } from "@/components/icons/GameIcons";
 import { AdBanner, AdHero, AdInline } from "@/components/monetization/Ads";
 import { MetaOverview } from "@/components/guides/MetaOverview";
 import { Button } from "@/components/ui/button";
@@ -127,7 +121,7 @@ export default function VGCGuideClient({
                         className="h-auto min-h-11 w-full min-w-0 whitespace-normal break-words text-center leading-snug sm:w-auto"
                     >
                         <Link href="/pokemon-showdown-team-builder">
-                            <Rocket className="h-4 w-4" />
+                            <NewTeamIcon className="h-4 w-4" />
                             {t("seo.vgcShowdownBuilderLink")}
                         </Link>
                     </Button>

@@ -1,20 +1,6 @@
 "use client";
 
-import {
-    AlertTriangle,
-    BookOpenText,
-    BrainCircuit,
-    Crosshair,
-    Gauge,
-    Layers3,
-    Shield,
-    ShieldPlus,
-    Sparkles,
-    Swords,
-    Target,
-    TimerReset,
-    Zap,
-} from "lucide-react";
+import { AllyIcon, DecideIcon, EntryIcon, GuideIcon, KeepIcon, PhysicalIcon, RemovalIcon, SpeedIcon, StatsIcon, ThreatIcon, WinIcon, type GameIcon } from "@/components/icons/GameIcons";
 import { FORMATS, type FormatId } from "@/config/formats";
 import { AdHero } from "@/components/monetization/Ads";
 import { getPokemonSpriteUrl } from "@/lib/pokemon-sprites";
@@ -41,19 +27,19 @@ const colorMap = {
         badge: "bg-rose-100 text-rose-700 dark:bg-rose-900/20 dark:text-rose-300",
         border: "border-rose-200/50 dark:border-rose-800/30",
         surface: "bg-rose-50/60 dark:bg-rose-900/10",
-        icon: Target,
+        icon: WinIcon,
     },
     blue: {
         badge: "bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300",
         border: "border-blue-200/50 dark:border-blue-800/30",
         surface: "bg-blue-50/60 dark:bg-blue-900/10",
-        icon: Layers3,
+        icon: GuideIcon,
     },
     emerald: {
         badge: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300",
         border: "border-emerald-200/50 dark:border-emerald-800/30",
         surface: "bg-emerald-50/60 dark:bg-emerald-900/10",
-        icon: Zap,
+        icon: SpeedIcon,
     },
 };
 
@@ -66,7 +52,7 @@ function SummaryChips({
     title: string;
     values: string[];
     emptyLabel: string;
-    icon: typeof Gauge;
+    icon: GameIcon;
 }) {
     const entries = values.length > 0 ? values : [emptyLabel];
 
@@ -97,7 +83,7 @@ function CompactList({
 }: {
     title: string;
     items: string[];
-    icon: typeof Gauge;
+    icon: GameIcon;
 }) {
     if (items.length === 0) {
         return null;
@@ -144,7 +130,7 @@ function GamePhaseCard({ phase, title, description, color, t }: GamePhaseCardPro
             <div className="space-y-4 p-5">
                 <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950/50">
                     <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-zinc-500">
-                        <BookOpenText className="h-4 w-4" />
+                        <GuideIcon className="h-4 w-4" />
                         {t("analysis.summary")}
                     </div>
                     <p className="text-sm font-medium leading-relaxed text-zinc-700 dark:text-zinc-300">
@@ -153,8 +139,8 @@ function GamePhaseCard({ phase, title, description, color, t }: GamePhaseCardPro
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2">
-                    <CompactList title={t("analysis.objectives")} items={phase.objectives.slice(0, 3)} icon={Target} />
-                    <CompactList title={t("analysis.steps")} items={phase.steps.slice(0, 3)} icon={Layers3} />
+                    <CompactList title={t("analysis.objectives")} items={phase.objectives.slice(0, 3)} icon={WinIcon} />
+                    <CompactList title={t("analysis.steps")} items={phase.steps.slice(0, 3)} icon={GuideIcon} />
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-3">
@@ -162,19 +148,19 @@ function GamePhaseCard({ phase, title, description, color, t }: GamePhaseCardPro
                         title={t("analysis.keyPokemon")}
                         values={phase.keyPokemon ? [phase.keyPokemon] : []}
                         emptyLabel={t("analysis.noneDetected")}
-                        icon={Crosshair}
+                        icon={EntryIcon}
                     />
                     <SummaryChips
                         title={t("analysis.preserve")}
                         values={phase.preserve.slice(0, 2)}
                         emptyLabel={t("analysis.noneDetected")}
-                        icon={ShieldPlus}
+                        icon={KeepIcon}
                     />
                     <SummaryChips
                         title={t("analysis.avoid")}
                         values={phase.avoid.slice(0, 2)}
                         emptyLabel={t("analysis.noneDetected")}
-                        icon={AlertTriangle}
+                        icon={ThreatIcon}
                     />
                 </div>
 
@@ -182,14 +168,14 @@ function GamePhaseCard({ phase, title, description, color, t }: GamePhaseCardPro
                     <CompactList
                         title={t("analysis.decisionRules")}
                         items={phase.decisionRules.slice(0, 2)}
-                        icon={BrainCircuit}
+                        icon={DecideIcon}
                     />
                 )}
 
                 {phase.threats.length > 0 && (
                     <div>
                         <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-zinc-500">
-                            <AlertTriangle className="h-4 w-4" />
+                            <ThreatIcon className="h-4 w-4" />
                             {t("analysis.threats")}
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -217,7 +203,7 @@ export function TeamAnalysis({ team, guide, format, onGoHome }: TeamAnalysisProp
             <div className="flex min-h-[60vh] flex-col items-center justify-center gap-6">
                 <div className="space-y-3 text-center">
                     <div className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300">
-                        <BookOpenText className="h-8 w-8" />
+                        <GuideIcon className="h-8 w-8" />
                     </div>
                     <h2 className="text-2xl font-bold dark:text-white">{t("analysis.title")}</h2>
                     <p className="max-w-md text-zinc-500 dark:text-zinc-400">{t("analysis.noTeam")}</p>
@@ -250,7 +236,7 @@ export function TeamAnalysis({ team, guide, format, onGoHome }: TeamAnalysisProp
 
             <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                 <div className="mb-4 flex items-center gap-2">
-                    <Gauge className="h-5 w-5 text-blue-500" />
+                    <StatsIcon className="h-5 w-5 text-blue-500" />
                     <h3 className="text-lg font-bold dark:text-white">{t("analysis.overview")}</h3>
                 </div>
                 <h4 className="text-2xl font-bold dark:text-white">{guide.overview.identity}</h4>
@@ -266,44 +252,44 @@ export function TeamAnalysis({ team, guide, format, onGoHome }: TeamAnalysisProp
                         title={t("analysis.speedControl")}
                         values={guide.overview.speedControl}
                         emptyLabel={t("analysis.noneDetected")}
-                        icon={Zap}
+                        icon={SpeedIcon}
                     />
                     <SummaryChips
                         title={t("analysis.winConditions")}
                         values={guide.overview.winConditions}
                         emptyLabel={t("analysis.noneDetected")}
-                        icon={Target}
+                        icon={WinIcon}
                     />
                     <SummaryChips
                         title={t("analysis.hazards")}
                         values={guide.overview.hazards}
                         emptyLabel={t("analysis.noneDetected")}
-                        icon={AlertTriangle}
+                        icon={ThreatIcon}
                     />
                     <SummaryChips
                         title={t("analysis.removal")}
                         values={guide.overview.removal}
                         emptyLabel={format.includes("vgc") ? t("analysis.notRelevant") : t("analysis.noneDetected")}
-                        icon={Shield}
+                        icon={RemovalIcon}
                     />
                     <SummaryChips
                         title={t("analysis.pivots")}
                         values={guide.overview.pivots}
                         emptyLabel={t("analysis.noneDetected")}
-                        icon={Layers3}
+                        icon={GuideIcon}
                     />
                     <SummaryChips
                         title={t("analysis.weaknesses")}
                         values={guide.overview.structuralWeaknesses}
                         emptyLabel={t("analysis.noneDetected")}
-                        icon={AlertTriangle}
+                        icon={ThreatIcon}
                     />
                 </div>
             </section>
 
             <section className="space-y-4">
                 <div className="flex items-center justify-center gap-2">
-                    <Swords className="h-5 w-5 text-violet-500" />
+                    <PhysicalIcon className="h-5 w-5 text-violet-500" />
                     <h3 className="text-center text-xl font-bold dark:text-white">
                         {t("analysis.teamRoles")}
                     </h3>
@@ -347,20 +333,20 @@ export function TeamAnalysis({ team, guide, format, onGoHome }: TeamAnalysisProp
                                         title={t("analysis.pokemonMoves")}
                                         values={memberGuide.keyMoves.slice(0, 3)}
                                         emptyLabel={t("analysis.noneDetected")}
-                                        icon={Swords}
+                                        icon={PhysicalIcon}
                                     />
                                     <SummaryChips
                                         title={t("analysis.preserve")}
                                         values={memberGuide.preserve.slice(0, 2)}
                                         emptyLabel={t("analysis.noneDetected")}
-                                        icon={ShieldPlus}
+                                        icon={KeepIcon}
                                     />
                                 </div>
 
                                 {memberGuide.synergyTip && (
                                     <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 dark:border-emerald-900/30 dark:bg-emerald-900/10">
                                         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-400">
-                                            <Sparkles className="h-4 w-4" />
+                                            <AllyIcon className="h-4 w-4" />
                                             {t("analysis.synergyTip")}
                                         </div>
                                         <div className="mt-1 text-sm font-semibold text-emerald-800 dark:text-emerald-300">
@@ -379,7 +365,7 @@ export function TeamAnalysis({ team, guide, format, onGoHome }: TeamAnalysisProp
 
             <section className="space-y-6">
                 <div className="flex items-center justify-center gap-2">
-                    <TimerReset className="h-5 w-5 text-emerald-500" />
+                    <SpeedIcon className="h-5 w-5 text-emerald-500" />
                     <h3 className="text-center text-xl font-bold dark:text-white">
                         {t("analysis.detailedStrategy")}
                     </h3>
@@ -409,7 +395,7 @@ export function TeamAnalysis({ team, guide, format, onGoHome }: TeamAnalysisProp
 
             <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                 <div className="mb-4 flex items-center gap-2">
-                    <Crosshair className="h-5 w-5 text-amber-500" />
+                    <EntryIcon className="h-5 w-5 text-amber-500" />
                     <h3 className="text-lg font-bold dark:text-white">{t("analysis.matchupTips")}</h3>
                 </div>
                 <div className="grid gap-4 md:grid-cols-2">
@@ -445,7 +431,7 @@ export function TeamAnalysis({ team, guide, format, onGoHome }: TeamAnalysisProp
 
             <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                 <div className="mb-4 flex items-center gap-2">
-                    <Sparkles className="h-5 w-5 text-emerald-500" />
+                    <AllyIcon className="h-5 w-5 text-emerald-500" />
                     <h3 className="text-lg font-bold dark:text-white">{t("analysis.quickTips")}</h3>
                 </div>
                 <div className="grid gap-2">

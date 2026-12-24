@@ -382,7 +382,7 @@ function hasMove(moveIds: Set<string>, moveName: string) {
 function archetypeLabel(archetype: string, lang: GuideLang) {
   switch (archetype) {
     case "trickroom":
-      return text(lang, "Trick Room pressure", "Presion de Trick Room");
+      return text(lang, "Trick Room pressure", "Presión de Trick Room");
     case "tailwind":
       return text(lang, "Tailwind offense", "Ofensiva de Tailwind");
     case "rain":
@@ -390,13 +390,13 @@ function archetypeLabel(archetype: string, lang: GuideLang) {
     case "sun":
       return text(lang, "Sun offense", "Ofensiva de sol");
     case "sand":
-      return text(lang, "Sand pressure", "Presion de arena");
+      return text(lang, "Sand pressure", "Presión de arena");
     case "hazardstack":
       return text(lang, "Hazard stack", "Hazard stack");
     case "voltturn":
       return text(lang, "VoltTurn tempo", "Tempo de VoltTurn");
     case "offense":
-      return text(lang, "Offensive pressure", "Presion ofensiva");
+      return text(lang, "Offensive pressure", "Presión ofensiva");
     case "bulkyoffense":
       return text(lang, "Bulky offense", "Bulky offense");
     case "stall":
@@ -415,7 +415,7 @@ function subarchetypeLabel(subarchetype: string | undefined, lang: GuideLang) {
     case "bulky balance":
       return text(lang, "bulky balance", "balance bulky");
     case "fast offense":
-      return text(lang, "fast offense", "ofensiva rapida");
+      return text(lang, "fast offense", "ofensiva rápida");
     case "hazard HO":
       return text(lang, "hazard hyper offense", "hyper offense con hazards");
     case "screens HO":
@@ -460,7 +460,7 @@ function describeFunction(functionId: string, lang: GuideLang) {
     case "cleaner":
       return text(lang, "Late-game cleaner", "Cleaner de late game");
     case "winCondition":
-      return text(lang, "Primary win condition", "Condicion de victoria principal");
+      return text(lang, "Primary win condition", "Condición de victoria principal");
     case "glue":
       return text(lang, "Glue / stabilizer", "Glue / estabilizador");
     case "wall":
@@ -1042,7 +1042,7 @@ function buildRecommendedModes(teamProfile: TeamProfile): TeamGuideMode[] {
       summary: text(
         lang,
         "Default to this four when you want the most stable mix of positioning, speed control, and endgame pressure.",
-        "Este es el cuatro por defecto cuando quieres la mezcla mas estable de posicionamiento, speed control y presion de endgame."
+        "Este es el cuatro por defecto cuando quieres la mezcla más estable de posicionamiento, speed control y presión de endgame."
       ),
       members: standardModeMembers,
     });
@@ -1153,7 +1153,7 @@ function buildStructuralWeaknesses(team: GeneratedTeamMember[], lang: GuideLang,
       text(
         lang,
         `Repeated ${translateType(entry.type, lang)}-type pressure can force awkward sacks if you lose momentum.`,
-        `La presion repetida de tipo ${translateType(entry.type, lang)} puede obligarte a sacrificar piezas si perdes el tempo.`
+        `La presión repetida de tipo ${translateType(entry.type, lang)} puede obligarte a sacrificar piezas si perdes el tempo.`
       )
     );
   });
@@ -1294,14 +1294,14 @@ function buildOverview(teamProfile: TeamProfile): TeamGuideOverview {
     text(
       lang,
       `${profile.member.name} is your main closer once checks are softened`,
-      `${profile.member.name} es tu cierre principal cuando los checks ya estan gastados`
+      `${profile.member.name} es tu cierre principal cuando los checks ya están gastados`
     )
   );
   const defensiveBackbone = teamProfile.wallMembers.slice(0, 3).map((profile) =>
     text(
       lang,
       `${profile.member.name} absorbs pressure and buys turns`,
-      `${profile.member.name} absorbe presion y compra turnos`
+      `${profile.member.name} absorbe presión y compra turnos`
     )
   );
 
@@ -1325,7 +1325,7 @@ function buildOverview(teamProfile: TeamProfile): TeamGuideOverview {
         return text(
           lang,
           `This is a ${archetypeLabel(archetype, lang).toLowerCase()} team. Protect your weather setter, use pivots to refresh the field condition, and pressure with the abusers before the weather turns expire.`,
-          `Este es un equipo de ${archetypeLabel(archetype, lang).toLowerCase()}. Protege al setter del clima, usa pivotes para refrescar la condicion de campo y presiona con los abusadores antes de que se acaben los turnos.`
+          `Este es un equipo de ${archetypeLabel(archetype, lang).toLowerCase()}. Protege al setter del clima, usa pivotes para refrescar la condición de campo y presiona con los abusadores antes de que se acaben los turnos.`
         );
       case "hazardstack":
         return text(
@@ -1344,7 +1344,7 @@ function buildOverview(teamProfile: TeamProfile): TeamGuideOverview {
         return text(
           lang,
           `This team is built to absorb pressure, deny explosive turns, and turn long games into a resource battle where your defensive backbone outlasts the opponent.`,
-          `Este equipo esta armado para absorber presion, negar turnos explosivos y convertir las partidas largas en una guerra de recursos donde tu backbone defensivo dura mas que el rival.`
+          `Este equipo está armado para absorber presión, negar turnos explosivos y convertir las partidas largas en una guerra de recursos donde tu backbone defensivo dura más que el rival.`
         );
       case "offense":
         return text(
@@ -1356,7 +1356,7 @@ function buildOverview(teamProfile: TeamProfile): TeamGuideOverview {
         return text(
           lang,
           `This team mixes pressure and staying power: use your bulk to avoid bad trades, then let your stronger attackers take over the mid and late game.`,
-          `Este equipo mezcla presion y aguante: usa tu bulk para evitar malos cambios y despues deja que tus atacantes mas fuertes se aduenen del mid y late game.`
+          `Este equipo mezcla presión y aguante: usa tu bulk para evitar malos cambios y después deja que tus atacantes más fuertes se adueñen del mid y late game.`
         );
       default:
         return text(
@@ -1374,7 +1374,7 @@ function buildOverview(teamProfile: TeamProfile): TeamGuideOverview {
   );
 
   const secondaryPlans: string[] = [];
-  if (teamProfile.hazardMembers.length > 0) secondaryPlans.push(text(lang, "Hazard pressure", "Presion con hazards"));
+  if (teamProfile.hazardMembers.length > 0) secondaryPlans.push(text(lang, "Hazard pressure", "Presión con hazards"));
   if (teamProfile.pivotMembers.length > 0) secondaryPlans.push(text(lang, "Pivot positioning", "Posicionamiento por pivots"));
   if (teamProfile.setupMembers.length > 0) secondaryPlans.push(text(lang, "Setup endgame", "Endgame de setup"));
   if (teamProfile.weatherSetter) secondaryPlans.push(text(lang, "Weather turn management", "Gestion de turnos de clima"));
@@ -1457,7 +1457,7 @@ function buildSynergyNotes(profile: MemberProfile, teamProfile: TeamProfile): Te
         reason: text(
           lang,
           `${joinList(profile.hazards, lang)} makes ${cleaner.member.name}'s endgame much cleaner.`,
-          `${joinList(profile.hazards, lang)} hace mucho mas limpio el endgame de ${cleaner.member.name}.`
+          `${joinList(profile.hazards, lang)} hace mucho más limpio el endgame de ${cleaner.member.name}.`
         ),
       });
     }
@@ -1507,7 +1507,7 @@ function buildSynergyTip(profile: MemberProfile, notes: TeamSynergyNote[], teamP
       detail: text(
         lang,
         `The value of ${profile.member.name} is not raw damage; it is getting ${firstNote.name} or another payoff piece onto the field on your terms.`,
-        `El valor de ${profile.member.name} no es el dano directo; es meter a ${firstNote.name} u otra pieza de payoff al campo en tus terminos.`
+        `El valor de ${profile.member.name} no es el daño directo; es meter a ${firstNote.name} u otra pieza de payoff al campo en tus términos.`
       ),
     };
   }
@@ -1536,7 +1536,7 @@ function buildMemberSummary(profile: MemberProfile, teamProfile: TeamProfile) {
     return text(
       lang,
       `${profile.member.name} is here to compress speed control and positioning. Treat Tailwind as a timing tool that lets your damage pieces take two or three decisive turns in a row.`,
-      `${profile.member.name} esta para comprimir speed control y posicionamiento. Trata Tailwind como una herramienta de timing que deja a tus piezas de dano encadenar dos o tres turnos decisivos.`
+      `${profile.member.name} está para comprimir speed control y posicionamiento. Trata Tailwind como una herramienta de timing que deja a tus piezas de daño encadenar dos o tres turnos decisivos.`
     );
   }
 
@@ -1544,7 +1544,7 @@ function buildMemberSummary(profile: MemberProfile, teamProfile: TeamProfile) {
     return text(
       lang,
       `${profile.member.name} creates long-term progress by forcing every opposing switch to matter more. Its value grows when the rest of the team keeps the pressure high enough that the opponent cannot remove hazards comfortably.`,
-      `${profile.member.name} crea progreso a largo plazo forzando que cada cambio rival cueste mas. Su valor crece cuando el resto del equipo mantiene la presion alta y no deja remover hazards con comodidad.`
+      `${profile.member.name} crea progreso a largo plazo forzando que cada cambio rival cueste más. Su valor crece cuando el resto del equipo mantiene la presión alta y no deja remover hazards con comodidad.`
     );
   }
 
@@ -1552,7 +1552,7 @@ function buildMemberSummary(profile: MemberProfile, teamProfile: TeamProfile) {
     return text(
       lang,
       `${profile.member.name} keeps the rest of the team from bleeding too much chip. Do not waste it early if your win condition needs a clean field to keep switching in.`,
-      `${profile.member.name} evita que el resto del equipo se desgaste de mas. No lo malgastes temprano si tu win condition necesita un campo limpio para seguir entrando.`
+      `${profile.member.name} evita que el resto del equipo se desgaste de más. No lo malgastes temprano si tu win condition necesita un campo limpio para seguir entrando.`
     );
   }
 
@@ -1568,7 +1568,7 @@ function buildMemberSummary(profile: MemberProfile, teamProfile: TeamProfile) {
     return text(
       lang,
       `${profile.member.name} is one of the main progress makers. Aim it at the opposing backbone early enough to force damage, but do not expose it carelessly before the key checks are identified.`,
-      `${profile.member.name} es uno de los principales generadores de progreso. Apuntalo contra el backbone rival lo bastante temprano como para forzar dano, pero no lo expongas de forma torpe antes de identificar los checks clave.`
+      `${profile.member.name} es uno de los principales generadores de progreso. Apuntalo contra el backbone rival lo bastante temprano como para forzar daño, pero no lo expongas de forma torpe antes de identificar los checks clave.`
     );
   }
 
@@ -1576,7 +1576,7 @@ function buildMemberSummary(profile: MemberProfile, teamProfile: TeamProfile) {
     return text(
       lang,
       `${profile.member.name} is your cleanest late-game closer. The rest of the team should mainly be buying just enough chip, positioning, and resource denial to let it finish the game.`,
-      `${profile.member.name} es tu mejor cerrador de late game. El resto del equipo deberia enfocarse en comprar el chip, el posicionamiento y la negacion de recursos necesarios para que cierre.`
+      `${profile.member.name} es tu mejor cerrador de late game. El resto del equipo debería enfocarse en comprar el chip, el posicionamiento y la negación de recursos necesarios para que cierre.`
     );
   }
 
@@ -1584,14 +1584,14 @@ function buildMemberSummary(profile: MemberProfile, teamProfile: TeamProfile) {
     return text(
       lang,
       `${profile.member.name} stabilizes longer games. Its job is to absorb pressure, deny free setup, and keep the match from spiraling while your more proactive pieces make progress.`,
-      `${profile.member.name} estabiliza las partidas largas. Su trabajo es absorber presion, negar setup gratis y evitar que la partida se descontrole mientras tus piezas mas proactivas generan progreso.`
+      `${profile.member.name} estabiliza las partidas largas. Su trabajo es absorber presión, negar setup gratis y evitar que la partida se descontrole mientras tus piezas más proactivas generan progreso.`
     );
   }
 
   return text(
     lang,
     `${profile.member.name} is a flexible piece in this build. Use it to keep the board state clean, avoid unnecessary chip, and make sure the real win condition gets the turns it needs later.`,
-    `${profile.member.name} es una pieza flexible de este equipo. Usalo para mantener limpio el board state, evitar chip innecesario y asegurarte de que la win condition real tenga los turnos que necesita mas adelante.`
+    `${profile.member.name} es una pieza flexible de este equipo. Usalo para mantener limpio el board state, evitar chip innecesario y asegurarte de que la win condition real tenga los turnos que necesita más adelante.`
   );
 }
 
@@ -1604,7 +1604,7 @@ function buildMemberPreserve(profile: MemberProfile, teamProfile: TeamProfile) {
       text(
         lang,
         "Keep it healthy enough to set Trick Room more than once if the matchup is not already won.",
-        "Mantenelo con vida suficiente para poder poner Trick Room mas de una vez si el matchup todavia no esta ganado."
+        "Mantenelo con vida suficiente para poder poner Trick Room más de una vez si el matchup todavía no está ganado."
       )
     );
   }
@@ -1622,7 +1622,7 @@ function buildMemberPreserve(profile: MemberProfile, teamProfile: TeamProfile) {
       text(
         lang,
         "Do not cash it in for medium damage before the opposing checks are softened.",
-        "No lo cambies por dano medio antes de que los checks rivales esten gastados."
+        "No lo cambies por daño medio antes de que los checks rivales esten gastados."
       )
     );
   }
@@ -1631,7 +1631,7 @@ function buildMemberPreserve(profile: MemberProfile, teamProfile: TeamProfile) {
       text(
         lang,
         "Its HP is a resource because every extra pivot sequence can create one more safe entry.",
-        "Sus PS son un recurso porque cada secuencia extra de pivot puede crear una entrada segura mas."
+        "Sus PS son un recurso porque cada secuencia extra de pivot puede crear una entrada segura más."
       )
     );
   }
@@ -1676,7 +1676,7 @@ function buildMemberAvoid(profile: MemberProfile, teamProfile: TeamProfile) {
       text(
         lang,
         "Do not spend it only to clear one layer if the exchange leaves you without the field control piece you actually need later.",
-        "No lo gastes solo para limpiar una capa si el intercambio te deja sin la pieza de control de campo que realmente necesitas despues."
+        "No lo gastes solo para limpiar una capa si el intercambio te deja sin la pieza de control de campo que realmente necesitas después."
       )
     );
   }
@@ -1685,7 +1685,7 @@ function buildMemberAvoid(profile: MemberProfile, teamProfile: TeamProfile) {
       text(
         lang,
         "Avoid blind pivoting into obvious punishes; tempo only matters if the receiver actually likes the position.",
-        "Evita pivotear a ciegas hacia castigos obvios; el tempo solo importa si la pieza que entra realmente agradece la posicion."
+        "Evita pivotear a ciegas hacia castigos obvios; el tempo solo importa si la pieza que entra realmente agradece la posición."
       )
     );
   }
@@ -1695,7 +1695,7 @@ function buildMemberAvoid(profile: MemberProfile, teamProfile: TeamProfile) {
       text(
         lang,
         "Avoid trading it for low-value chip when another teammate can take the same line with less risk.",
-        "Evita cambiarlo por chip de poco valor cuando otro companero puede tomar la misma linea con menos riesgo."
+        "Evita cambiarlo por chip de poco valor cuando otro compañero puede tomar la misma línea con menos riesgo."
       )
     );
   }
@@ -1730,7 +1730,7 @@ function buildMemberEntryPoints(profile: MemberProfile, teamProfile: TeamProfile
       text(
         lang,
         "Try to bring it in after a slow pivot or after one of your support pieces has already forced a reaction.",
-        "Intenta meterlo despues de un pivot lento o cuando una pieza de soporte ya haya forzado una reaccion."
+        "Intenta meterlo después de un pivot lento o cuando una pieza de soporte ya haya forzado una reacción."
       )
     );
   }
@@ -1751,14 +1751,14 @@ function buildMemberChecks(profile: MemberProfile, teamProfile: TeamProfile) {
   const { lang, archetype } = teamProfile;
   const checks: string[] = [];
 
-  if (profile.isSlow && archetype !== "trickroom") checks.push(text(lang, "Faster revenge killers", "Revenge killers mas rapidos"));
+  if (profile.isSlow && archetype !== "trickroom") checks.push(text(lang, "Faster revenge killers", "Revenge killers más rapidos"));
   if (profile.moveIds.has(toID("Trick Room"))) {
     checks.push(text(lang, "Taunt and turn denial", "Mofa y negacion de turnos"));
     checks.push(text(lang, "Protect cycles that waste room turns", "Ciclos de Protect que gastan turnos de room"));
   }
-  if (profile.isWallbreaker) checks.push(text(lang, "Chip damage plus status", "Chip damage mas estados"));
+  if (profile.isWallbreaker) checks.push(text(lang, "Chip damage plus status", "Chip damage más estados"));
   if (profile.isCleaner) checks.push(text(lang, "Bulky priority users", "Usuarios de prioridad con bulk"));
-  if (profile.removal.length > 0) checks.push(text(lang, "Pressure that forces removal too early", "Presion que te obliga a remover demasiado temprano"));
+  if (profile.removal.length > 0) checks.push(text(lang, "Pressure that forces removal too early", "Presión que te obliga a remover demasiado temprano"));
   if (checks.length === 0) checks.push(text(lang, "Repeated chip and forced trades", "Chip repetido e intercambios forzados"));
 
   return checks.slice(0, 3);
@@ -1782,7 +1782,7 @@ function buildMemberDecisionRules(profile: MemberProfile, teamProfile: TeamProfi
       text(
         lang,
         "If the pivot target is not threatening meaningful damage or utility, keep the initiative instead of gambling a read.",
-        "Si el objetivo del pivot no amenaza dano o utilidad relevante, mantene la iniciativa en vez de jugar a leer por leer."
+        "Si el objetivo del pivot no amenaza daño o utilidad relevante, mantené la iniciativa en vez de jugar a leer por leer."
       )
     );
   }
@@ -1791,7 +1791,7 @@ function buildMemberDecisionRules(profile: MemberProfile, teamProfile: TeamProfi
       text(
         lang,
         "If this is your closer, your other turns should mainly be about removing the one or two pieces that stop it from snowballing.",
-        "Si esta es tu win condition, tus otros turnos deberian enfocarse sobre todo en sacar del medio una o dos piezas que le impiden snowballear."
+        "Si esta es tu win condition, tus otros turnos deberían enfocarse sobre todo en sacar del medio una o dos piezas que le impiden snowballear."
       )
     );
   }
@@ -1822,13 +1822,13 @@ function buildPhaseThreats(teamProfile: TeamProfile, phase: "early" | "mid" | "l
   const threats: string[] = [];
 
   if (phase === "early" && teamProfile.removalMembers.length === 0 && !teamProfile.isDoubles) {
-    threats.push(text(lang, "Early hazard pressure", "Presion temprana de hazards"));
+    threats.push(text(lang, "Early hazard pressure", "Presión temprana de hazards"));
   }
   if (phase === "early" && teamProfile.speedControlMembers.length === 0) {
-    threats.push(text(lang, "Immediate fast offense", "Ofensiva rapida inmediata"));
+    threats.push(text(lang, "Immediate fast offense", "Ofensiva rápida inmediata"));
   }
   if (phase === "mid" && archetype === "trickroom") {
-    threats.push(text(lang, "Protect and stalling lines", "Lineas de Protect y desgaste de turnos"));
+    threats.push(text(lang, "Protect and stalling lines", "Líneas de Protect y desgaste de turnos"));
   }
   if (phase === "mid" && teamProfile.breakerMembers.length === 0) {
     threats.push(text(lang, "Bulky defensive cores", "Cores defensivos con mucho bulk"));
@@ -1867,18 +1867,18 @@ function buildPhases(teamProfile: TeamProfile): TeamGuideData["phases"] {
     summary: text(
       lang,
       `The early game should be about claiming the first useful layer of control with ${earlyKey.member.name} and discovering what the opponent is willing to trade to stop your plan.`,
-      `El early game deberia ir de reclamar la primera capa util de control con ${earlyKey.member.name} y descubrir que esta dispuesto a ceder el rival para frenar tu plan.`
+      `El early game debería ir de reclamar la primera capa útil de control con ${earlyKey.member.name} y descubrir qué está dispuesto a ceder el rival para frenar tu plan.`
     ),
     steps: [
-      text(lang, "Lead in a way that reveals information while keeping your own resources flexible.", "Abre de forma que revele informacion mientras mantienes flexibles tus propios recursos."),
-      text(lang, "If you have hazards or speed control, prioritize the version that creates the safest next turn, not just the flashiest immediate value.", "Si tienes hazards o speed control, prioriza la version que deja mas seguro el siguiente turno, no la que mas luce a corto plazo."),
-      text(lang, `Use ${earlyKey.member.name} to shape the board, not to brute-force damage for its own sake.`, `Usa a ${earlyKey.member.name} para moldear el board, no para forzar dano porque si.`),
+      text(lang, "Lead in a way that reveals information while keeping your own resources flexible.", "Abre de forma que revele información mientras mantienes flexibles tus propios recursos."),
+      text(lang, "If you have hazards or speed control, prioritize the version that creates the safest next turn, not just the flashiest immediate value.", "Si tienes hazards o speed control, prioriza la versión que deja más seguro el siguiente turno, no la que más luce a corto plazo."),
+      text(lang, `Use ${earlyKey.member.name} to shape the board, not to brute-force damage for its own sake.`, `Usa a ${earlyKey.member.name} para moldear el board, no para forzar daño porque sí.`),
     ],
     keyPokemon: earlyKey.member.name,
     threats: buildPhaseThreats(teamProfile, "early"),
     objectives: earlyObjectives,
     preserve: [
-      text(lang, "Keep at least one of your speed control or positioning tools healthy.", "Mantene sana al menos una herramienta de speed control o posicionamiento."),
+      text(lang, "Keep at least one of your speed control or positioning tools healthy.", "Mantené sana al menos una herramienta de speed control o posicionamiento."),
       text(lang, "Do not burn your cleaner before the key opposing checks are known.", "No gastes tu cleaner antes de saber cuales son los checks importantes del rival."),
     ],
     avoid: [
@@ -1886,7 +1886,7 @@ function buildPhases(teamProfile: TeamProfile): TeamGuideData["phases"] {
       text(lang, "Avoid revealing every pivot target in the first few turns.", "Evita revelar todos tus destinos de pivot en los primeros turnos."),
     ],
     decisionRules: [
-      text(lang, "If your opening line only gains damage but loses tempo, it is usually not worth it.", "Si tu linea de apertura solo gana dano pero pierde tempo, normalmente no vale la pena."),
+      text(lang, "If your opening line only gains damage but loses tempo, it is usually not worth it.", "Si tu línea de apertura solo gana daño pero pierde tempo, normalmente no vale la pena."),
       text(lang, "If the opponent shows their answer to your main plan early, start tracking what needs to chip it down.", "Si el rival muestra temprano la respuesta a tu plan principal, empieza a contar que necesitas para desgastarla."),
     ],
   };
@@ -1895,11 +1895,11 @@ function buildPhases(teamProfile: TeamProfile): TeamGuideData["phases"] {
     summary: text(
       lang,
       `The mid game is where ${midKey.member.name} and your support pieces should start converting positioning into real progress. This is the phase where you decide which defensive answer must be weakened or removed.`,
-      `El mid game es donde ${midKey.member.name} y tus piezas de soporte tienen que empezar a convertir el posicionamiento en progreso real. Aqui decides que respuesta defensiva tiene que debilitarse o desaparecer.`
+      `El mid game es donde ${midKey.member.name} y tus piezas de soporte tienen que empezar a convertir el posicionamiento en progreso real. Aquí decides qué respuesta defensiva tiene que debilitarse o desaparecer.`
     ),
     steps: [
       text(lang, "Force the opponent into repeated uncomfortable switches or trades.", "Fuerza al rival a cambios o intercambios repetidos e incomodos."),
-      text(lang, "Use pivoting, status, hazards, or speed control to keep your breaker attacking on your terms.", "Usa pivoteo, estados, hazards o speed control para que tu breaker siga atacando en tus terminos."),
+      text(lang, "Use pivoting, status, hazards, or speed control to keep your breaker attacking on your terms.", "Usa pivoteo, estados, hazards o speed control para que tu breaker siga atacando en tus términos."),
       text(lang, "Once a key answer is chipped, start preserving the pieces you need for the endgame instead of overextending.", "Cuando un check clave ya este tocado, empieza a preservar las piezas del endgame en vez de sobreextenderte."),
     ],
     keyPokemon: midKey.member.name,
@@ -1911,14 +1911,14 @@ function buildPhases(teamProfile: TeamProfile): TeamGuideData["phases"] {
     ],
     preserve: [
       text(lang, "Preserve the specific answer you need for the opposing speed control or cleaner.", "Preserva la respuesta concreta que necesitas para el speed control o cleaner rival."),
-      text(lang, "Keep one tempo piece alive so your closer does not have to raw-switch into damage later.", "Manten con vida una pieza de tempo para que tu cleaner no tenga que entrar en seco mas adelante."),
+      text(lang, "Keep one tempo piece alive so your closer does not have to raw-switch into damage later.", "Mantén con vida una pieza de tempo para que tu cleaner no tenga que entrar en seco más adelante."),
     ],
     avoid: [
-      text(lang, "Avoid autopiloting into the same pivot loop if the opponent has started punishing it.", "Evita pilotear en automatico el mismo loop de pivot si el rival ya empezo a castigarlo."),
+      text(lang, "Avoid autopiloting into the same pivot loop if the opponent has started punishing it.", "Evita pilotear en automático el mismo loop de pivot si el rival ya empezó a castigarlo."),
       text(lang, "Avoid cashing your win condition into a neutral trade before the endgame is actually ready.", "Evita cambiar tu win condition por un trade neutro antes de que el endgame este realmente preparado."),
     ],
     decisionRules: [
-      text(lang, "If a turn can either gain chip or remove the only real answer to your closer, prefer the line that removes the answer.", "Si un turno puede ganar chip o sacar del medio la unica respuesta real a tu cleaner, prefiere la linea que quite esa respuesta."),
+      text(lang, "If a turn can either gain chip or remove the only real answer to your closer, prefer the line that removes the answer.", "Si un turno puede ganar chip o sacar del medio la única respuesta real a tu cleaner, prefiere la línea que quite esa respuesta."),
       text(lang, "If you are ahead on board but behind on resources, slow the game down and protect the key pieces.", "Si vas por delante en board pero por detras en recursos, baja el ritmo y protege las piezas clave."),
     ],
   };
@@ -1927,29 +1927,29 @@ function buildPhases(teamProfile: TeamProfile): TeamGuideData["phases"] {
     summary: text(
       lang,
       `${lateKey.member.name} should be the reference point of your late game. By this stage your goal is not to keep every option open; it is to convert the remaining resources into the cleanest possible closing sequence.`,
-      `${lateKey.member.name} deberia ser el punto de referencia de tu late game. A esta altura ya no se trata de mantener todas las opciones abiertas; se trata de convertir los recursos que quedan en la secuencia de cierre mas limpia posible.`
+      `${lateKey.member.name} debería ser el punto de referencia de tu late game. A esta altura ya no se trata de mantener todas las opciones abiertas; se trata de convertir los recursos que quedan en la secuencia de cierre más limpia posible.`
     ),
     steps: [
-      text(lang, "Count exactly which opposing pieces still stop your closer and play to remove or force them first.", "Cuenta exactamente que piezas rivales todavia frenan a tu cleaner y juega primero para quitarlas o forzarlas."),
+      text(lang, "Count exactly which opposing pieces still stop your closer and play to remove or force them first.", "Cuenta exactamente qué piezas rivales todavía frenan a tu cleaner y juega primero para quitarlas o forzarlas."),
       text(lang, "Use priority, speed control, or chip thresholds to make every remaining attack decisive.", "Usa prioridad, speed control o thresholds de chip para que cada ataque restante sea decisivo."),
-      text(lang, "If you are ahead, take the line with the lowest variance rather than the prettiest knockout.", "Si vas por delante, toma la linea de menor varianza en vez del KO mas vistoso."),
+      text(lang, "If you are ahead, take the line with the lowest variance rather than the prettiest knockout.", "Si vas por delante, toma la línea de menor varianza en vez del KO más vistoso."),
     ],
     keyPokemon: lateKey.member.name,
     threats: buildPhaseThreats(teamProfile, "late"),
     objectives: [
-      text(lang, "Close the game through your clearest win condition.", "Cerrar la partida a traves de tu win condition mas clara."),
+      text(lang, "Close the game through your clearest win condition.", "Cerrar la partida a traves de tu win condition más clara."),
       text(lang, "Protect the minimum number of resources needed to avoid a comeback.", "Proteger la cantidad minima de recursos necesaria para evitar una remontada."),
     ],
     preserve: [
-      text(lang, "Preserve priority, speed control, or the one defensive stopgap that keeps the endgame stable.", "Preserva la prioridad, el speed control o la unica red defensiva que mantiene estable el endgame."),
+      text(lang, "Preserve priority, speed control, or the one defensive stopgap that keeps the endgame stable.", "Preserva la prioridad, el speed control o la única red defensiva que mantiene estable el endgame."),
     ],
     avoid: [
-      text(lang, "Avoid unnecessary predictions if a safer line still keeps the closer on schedule.", "Evita predicciones innecesarias si una linea mas segura igual deja al cleaner a tiempo."),
+      text(lang, "Avoid unnecessary predictions if a safer line still keeps the closer on schedule.", "Evita predicciones innecesarias si una línea más segura igual deja al cleaner a tiempo."),
       text(lang, "Avoid throwing away your backup answer to priority or opposing setup.", "Evita regalar tu respuesta de respaldo a prioridad o setup rival."),
     ],
     decisionRules: [
       text(lang, "If the board is already good enough for your closer, stop optimizing for extra chip and start optimizing for certainty.", "Si el board ya es suficientemente bueno para tu cleaner, deja de optimizar por chip extra y empieza a optimizar por certeza."),
-      text(lang, "If you are behind, identify the one line that reopens the game and commit to it instead of splitting resources everywhere.", "Si vas por detras, identifica la unica linea que reabre la partida y comprometete con ella en lugar de repartir recursos por todos lados."),
+      text(lang, "If you are behind, identify the one line that reopens the game and commit to it instead of splitting resources everywhere.", "Si vas por detras, identifica la única línea que reabre la partida y comprometete con ella en lugar de repartir recursos por todos lados."),
     ],
   };
 
@@ -1964,8 +1964,8 @@ function buildMatchups(teamProfile: TeamProfile): TeamGuideMatchup[] {
 
   const matchupCards: TeamGuideMatchup[] = [
     {
-      title: text(lang, "Versus fast offense", "Contra ofensiva rapida"),
-      summary: text(lang, "Do not let the game become a raw damage race unless your own speed control is already secured.", "No dejes que la partida se convierta en una carrera de dano bruto salvo que tu propio speed control ya este asegurado."),
+      title: text(lang, "Versus fast offense", "Contra ofensiva rápida"),
+      summary: text(lang, "Do not let the game become a raw damage race unless your own speed control is already secured.", "No dejes que la partida se convierta en una carrera de daño bruto salvo que tu propio speed control ya este asegurado."),
       keyPokemon: lead.member.name,
       tips: [
         text(lang, "Trade around your speed control and priority before exposing the cleaner.", "Intercambia alrededor de tu speed control y tu prioridad antes de exponer al cleaner."),
@@ -1979,7 +1979,7 @@ function buildMatchups(teamProfile: TeamProfile): TeamGuideMatchup[] {
       keyPokemon: stallbreaker.member.name,
       tips: [
         text(lang, "Target the specific pivot or wall that blocks your closer instead of spreading chip evenly.", "Apunta al pivot o muro concreto que bloquea a tu cleaner en lugar de repartir chip de forma pareja."),
-        text(lang, "Keep hazards, pivots, and status pressure aligned so every neutral turn still moves the game forward.", "Mantene alineados hazards, pivots y estados para que incluso los turnos neutros empujen la partida hacia adelante."),
+        text(lang, "Keep hazards, pivots, and status pressure aligned so every neutral turn still moves the game forward.", "Mantené alineados hazards, pivots y estados para que incluso los turnos neutros empujen la partida hacia adelante."),
         text(lang, "If the opponent has better raw stats, your edge usually comes from cleaner sequencing, not from brute force.", "Si el rival tiene mejores stats brutos, tu ventaja normalmente sale de secuenciar mejor, no de ir al frente sin pensar."),
       ],
     },
@@ -1989,8 +1989,8 @@ function buildMatchups(teamProfile: TeamProfile): TeamGuideMatchup[] {
       keyPokemon: stallbreaker.member.name,
       tips: [
         text(lang, "Route your game through the one or two pieces that can actually make progress rather than exposing everything at once.", "Encamina la partida por una o dos piezas que realmente generan progreso en vez de exponer todo a la vez."),
-        text(lang, "Do not let your best progress maker get statused or chipped for free if it is your only clean path through the matchup.", "No permitas que tu mejor pieza de progreso se coma estado o chip gratis si es tu unico camino limpio en el matchup."),
-        text(lang, "Use hazards, Knock Off, or repeated pivots to make every recovery turn cost something.", "Usa hazards, Knock Off o pivots repetidos para que cada turno de recuperacion le cueste algo al rival."),
+        text(lang, "Do not let your best progress maker get statused or chipped for free if it is your only clean path through the matchup.", "No permitas que tu mejor pieza de progreso se coma estado o chip gratis si es tu único camino limpio en el matchup."),
+        text(lang, "Use hazards, Knock Off, or repeated pivots to make every recovery turn cost something.", "Usa hazards, Knock Off o pivots repetidos para que cada turno de recuperación le cueste algo al rival."),
       ],
     },
   ];
@@ -1998,13 +1998,13 @@ function buildMatchups(teamProfile: TeamProfile): TeamGuideMatchup[] {
   matchupCards.push({
     title: teamProfile.archetype === "trickroom" ? text(lang, "Versus opposing speed control and Protect", "Contra speed control rival y Protect") : text(lang, "Versus setup and tempo swings", "Contra setup y cambios bruscos de tempo"),
     summary: teamProfile.archetype === "trickroom"
-      ? text(lang, "Your room turns are finite. The matchup often comes down to whether you spend them on real damage or let the opponent waste them with defensive cycling.", "Tus turnos de room son finitos. El matchup muchas veces se decide por si los conviertes en dano real o si dejas que el rival los gaste con ciclos defensivos.")
+      ? text(lang, "Your room turns are finite. The matchup often comes down to whether you spend them on real damage or let the opponent waste them with defensive cycling.", "Tus turnos de room son finitos. El matchup muchas veces se decide por si los conviertes en daño real o si dejas que el rival los gaste con ciclos defensivos.")
       : text(lang, "Do not give setup teams free tempo. Make them prove they can take the hit before respecting every boost attempt.", "No regales tempo a equipos de setup. Obligalos a demostrar que pueden aguantar el golpe antes de respetar cada intento de boost."),
     keyPokemon: cleaner.member.name,
     tips: [
       text(lang, "Track opposing Protect, priority, and booster turns as carefully as your own resources.", "Cuenta los Protect, la prioridad y los turnos de boost rivales con el mismo cuidado que tus propios recursos."),
-      text(lang, "If you have to spend a defensive piece to deny the opposing swing turn, it is often worth more than forcing medium damage elsewhere.", "Si tienes que gastar una pieza defensiva para negar el turno bisagra del rival, muchas veces vale mas que forzar dano medio en otro lado."),
-      text(lang, "Reclaim tempo with your safest support or pivot tool before exposing the closer again.", "Recupera el tempo con tu herramienta de soporte o pivot mas segura antes de volver a exponer al cleaner."),
+      text(lang, "If you have to spend a defensive piece to deny the opposing swing turn, it is often worth more than forcing medium damage elsewhere.", "Si tienes que gastar una pieza defensiva para negar el turno bisagra del rival, muchas veces vale más que forzar daño medio en otro lado."),
+      text(lang, "Reclaim tempo with your safest support or pivot tool before exposing the closer again.", "Recupera el tempo con tu herramienta de soporte o pivot más segura antes de volver a exponer al cleaner."),
     ],
   });
 
@@ -2014,9 +2014,9 @@ function buildMatchups(teamProfile: TeamProfile): TeamGuideMatchup[] {
 function buildGeneralTips(teamProfile: TeamProfile): string[] {
   const { lang } = teamProfile;
   const tips = [
-    text(lang, "Identify the real win condition early. The rest of your turns should mostly be about enabling that piece, not about dealing random damage.", "Identifica pronto la win condition real. El resto de tus turnos deberia girar mas en habilitar esa pieza que en pegar dano al azar."),
-    text(lang, "Keep track of which tool is unique on your side: removal, speed control, priority, or a specific defensive answer. Losing the unique tool usually matters more than losing generic HP.", "Lleva la cuenta de que herramienta es unica de tu lado: removal, speed control, prioridad o una respuesta defensiva concreta. Perder la herramienta unica suele importar mas que perder HP genericos."),
-    text(lang, "When in doubt, choose the line that preserves initiative and resource clarity over the line that only chases chip.", "Cuando dudes, elige la linea que preserve la iniciativa y la claridad de recursos por encima de la que solo persigue chip."),
+    text(lang, "Identify the real win condition early. The rest of your turns should mostly be about enabling that piece, not about dealing random damage.", "Identifica pronto la win condition real. El resto de tus turnos debería girar más en habilitar esa pieza que en pegar daño al azar."),
+    text(lang, "Keep track of which tool is unique on your side: removal, speed control, priority, or a specific defensive answer. Losing the unique tool usually matters more than losing generic HP.", "Lleva la cuenta de que herramienta es única de tu lado: removal, speed control, prioridad o una respuesta defensiva concreta. Perder la herramienta única suele importar más que perder HP genericos."),
+    text(lang, "When in doubt, choose the line that preserves initiative and resource clarity over the line that only chases chip.", "Cuando dudes, elige la línea que preserve la iniciativa y la claridad de recursos por encima de la que solo persigue chip."),
   ];
 
   if (teamProfile.hazardMembers.length > 0) {

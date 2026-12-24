@@ -3,31 +3,12 @@
 import { useCallback, useMemo, useState } from "react";
 import Image from "next/image";
 import { getItemSpriteUrls } from "@/lib/items";
+import { ItemGlyph } from "@/components/icons/GameIcons";
 
 interface ItemIconProps {
     item: string;
     className?: string;
     size?: number;
-}
-
-function ItemFallbackIcon({ size }: { size: number }) {
-    return (
-        <svg
-            width={size}
-            height={size}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="text-amber-600 dark:text-amber-400"
-        >
-            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-            <path d="M3 6h18" />
-            <path d="M16 10a4 4 0 0 1-8 0" />
-        </svg>
-    );
 }
 
 function ItemImage({ item, urls, size, className }: { item: string; urls: string[]; size: number; className: string }) {
@@ -49,7 +30,7 @@ function ItemImage({ item, urls, size, className }: { item: string; urls: string
                 style={{ width: size, height: size }}
                 title={item}
             >
-                <ItemFallbackIcon size={Math.max(size * 0.7, 12)} />
+                <ItemGlyph width={Math.max(size * 0.8, 12)} height={Math.max(size * 0.8, 12)} />
             </div>
         );
     }
