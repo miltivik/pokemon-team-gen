@@ -15,6 +15,7 @@ const LOCALIZED_PATHS: Record<string, Record<Lang, string>> = {
     "/": { en: "/", es: "/es" },
     "/configurar": { en: "/configurar", es: "/es/configurar" },
     "/equipo": { en: "/equipo", es: "/es/equipo" },
+    "/analisis": { en: "/analisis", es: "/es/analisis" },
 };
 
 export function getPathLanguage(pathname: string): Lang {

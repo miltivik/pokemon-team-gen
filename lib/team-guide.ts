@@ -89,14 +89,14 @@ const TYPE_NAMES = {
     Normal: "Normal",
     Fire: "Fuego",
     Water: "Agua",
-    Electric: "Electrico",
+    Electric: "Eléctrico",
     Grass: "Planta",
     Ice: "Hielo",
     Fighting: "Lucha",
     Poison: "Veneno",
     Ground: "Tierra",
     Flying: "Volador",
-    Psychic: "Psiquico",
+    Psychic: "Psíquico",
     Bug: "Bicho",
     Rock: "Roca",
     Ghost: "Fantasma",
@@ -1153,7 +1153,7 @@ function buildStructuralWeaknesses(team: GeneratedTeamMember[], lang: GuideLang,
       text(
         lang,
         `Repeated ${translateType(entry.type, lang)}-type pressure can force awkward sacks if you lose momentum.`,
-        `La presión repetida de tipo ${translateType(entry.type, lang)} puede obligarte a sacrificar piezas si perdes el tempo.`
+        `La presión repetida de tipo ${translateType(entry.type, lang)} puede obligarte a sacrificar piezas si pierdes el tempo.`
       )
     );
   });
@@ -1317,7 +1317,7 @@ function buildOverview(teamProfile: TeamProfile): TeamGuideOverview {
         return text(
           lang,
           `This team plays in bursts: establish Tailwind with ${lead.member.name}, force awkward positioning, and let attackers like ${cleaner.member.name} overwhelm the opposing board.`,
-          `Este equipo juega por rafagas: activa Tailwind con ${lead.member.name}, forzando malas posiciones, y deja que atacantes como ${cleaner.member.name} desborden la mesa rival.`
+          `Este equipo juega por ráfagas: activa Tailwind con ${lead.member.name}, forzando malas posiciones, y deja que atacantes como ${cleaner.member.name} desborden la mesa rival.`
         );
       case "rain":
       case "sun":
@@ -1370,7 +1370,7 @@ function buildOverview(teamProfile: TeamProfile): TeamGuideOverview {
   const planSummary = text(
     lang,
     `Open with ${lead.member.name} when you need field control, use ${breaker.member.name} to make the first real hole, and protect ${cleaner.member.name} until the opposing checks are chipped enough to clean.`,
-    `Abri con ${lead.member.name} cuando necesites control de campo, usa ${breaker.member.name} para abrir el primer hueco real y preserva a ${cleaner.member.name} hasta que los checks rivales esten lo bastante gastados como para cerrar.`
+    `Abrí con ${lead.member.name} cuando necesites control de campo, usa ${breaker.member.name} para abrir el primer hueco real y preserva a ${cleaner.member.name} hasta que los checks rivales estén lo bastante gastados como para cerrar.`
   );
 
   const secondaryPlans: string[] = [];
@@ -1622,7 +1622,7 @@ function buildMemberPreserve(profile: MemberProfile, teamProfile: TeamProfile) {
       text(
         lang,
         "Do not cash it in for medium damage before the opposing checks are softened.",
-        "No lo cambies por daño medio antes de que los checks rivales esten gastados."
+        "No lo cambies por daño medio antes de que los checks rivales estén gastados."
       )
     );
   }
@@ -1853,7 +1853,7 @@ function buildPhases(teamProfile: TeamProfile): TeamGuideData["phases"] {
   const earlyObjectives = [
     text(lang, "Identify the opposing remover, speed control piece, or main anti-lead tool.", "Identifica el remover rival, la pieza de speed control o la herramienta principal anti-lead."),
     text(lang, "Establish the first layer of field control without exposing your win condition too early.", "Establece la primera capa de control de campo sin exponer demasiado pronto tu win condition."),
-    text(lang, "Map the trade you are willing to accept in order to keep tempo.", "Define que intercambio estas dispuesto a aceptar para mantener el tempo."),
+    text(lang, "Map the trade you are willing to accept in order to keep tempo.", "Define que intercambio estás dispuesto a aceptar para mantener el tempo."),
   ];
 
   if (archetype === "trickroom") {
@@ -1879,7 +1879,7 @@ function buildPhases(teamProfile: TeamProfile): TeamGuideData["phases"] {
     objectives: earlyObjectives,
     preserve: [
       text(lang, "Keep at least one of your speed control or positioning tools healthy.", "Mantené sana al menos una herramienta de speed control o posicionamiento."),
-      text(lang, "Do not burn your cleaner before the key opposing checks are known.", "No gastes tu cleaner antes de saber cuales son los checks importantes del rival."),
+      text(lang, "Do not burn your cleaner before the key opposing checks are known.", "No gastes tu cleaner antes de saber cuáles son los checks importantes del rival."),
     ],
     avoid: [
       text(lang, "Avoid trading your field control piece for low-value chip.", "Evita cambiar tu pieza de control de campo por chip de poco valor."),
@@ -1900,7 +1900,7 @@ function buildPhases(teamProfile: TeamProfile): TeamGuideData["phases"] {
     steps: [
       text(lang, "Force the opponent into repeated uncomfortable switches or trades.", "Fuerza al rival a cambios o intercambios repetidos e incomodos."),
       text(lang, "Use pivoting, status, hazards, or speed control to keep your breaker attacking on your terms.", "Usa pivoteo, estados, hazards o speed control para que tu breaker siga atacando en tus términos."),
-      text(lang, "Once a key answer is chipped, start preserving the pieces you need for the endgame instead of overextending.", "Cuando un check clave ya este tocado, empieza a preservar las piezas del endgame en vez de sobreextenderte."),
+      text(lang, "Once a key answer is chipped, start preserving the pieces you need for the endgame instead of overextending.", "Cuando un check clave ya esté tocado, empieza a preservar las piezas del endgame en vez de sobreextenderte."),
     ],
     keyPokemon: midKey.member.name,
     threats: buildPhaseThreats(teamProfile, "mid"),
@@ -1915,7 +1915,7 @@ function buildPhases(teamProfile: TeamProfile): TeamGuideData["phases"] {
     ],
     avoid: [
       text(lang, "Avoid autopiloting into the same pivot loop if the opponent has started punishing it.", "Evita pilotear en automático el mismo loop de pivot si el rival ya empezó a castigarlo."),
-      text(lang, "Avoid cashing your win condition into a neutral trade before the endgame is actually ready.", "Evita cambiar tu win condition por un trade neutro antes de que el endgame este realmente preparado."),
+      text(lang, "Avoid cashing your win condition into a neutral trade before the endgame is actually ready.", "Evita cambiar tu win condition por un trade neutro antes de que el endgame esté realmente preparado."),
     ],
     decisionRules: [
       text(lang, "If a turn can either gain chip or remove the only real answer to your closer, prefer the line that removes the answer.", "Si un turno puede ganar chip o sacar del medio la única respuesta real a tu cleaner, prefiere la línea que quite esa respuesta."),
@@ -1965,11 +1965,11 @@ function buildMatchups(teamProfile: TeamProfile): TeamGuideMatchup[] {
   const matchupCards: TeamGuideMatchup[] = [
     {
       title: text(lang, "Versus fast offense", "Contra ofensiva rápida"),
-      summary: text(lang, "Do not let the game become a raw damage race unless your own speed control is already secured.", "No dejes que la partida se convierta en una carrera de daño bruto salvo que tu propio speed control ya este asegurado."),
+      summary: text(lang, "Do not let the game become a raw damage race unless your own speed control is already secured.", "No dejes que la partida se convierta en una carrera de daño bruto salvo que tu propio speed control ya esté asegurado."),
       keyPokemon: lead.member.name,
       tips: [
         text(lang, "Trade around your speed control and priority before exposing the cleaner.", "Intercambia alrededor de tu speed control y tu prioridad antes de exponer al cleaner."),
-        text(lang, "Use bulky pivots or defensive anchors to absorb the first wave, then retaliate once the board is stable.", "Usa pivots bulky o anclas defensivas para aguantar la primera ola y contraataca cuando el board este estable."),
+        text(lang, "Use bulky pivots or defensive anchors to absorb the first wave, then retaliate once the board is stable.", "Usa pivots bulky o anclas defensivas para aguantar la primera ola y contraataca cuando el board esté estable."),
         text(lang, "If you cannot outspeed cleanly, aim to create chip thresholds instead of forcing risky reads.", "Si no puedes superar en velocidad de forma limpia, apunta a crear thresholds de chip en vez de forzar lecturas arriesgadas."),
       ],
     },

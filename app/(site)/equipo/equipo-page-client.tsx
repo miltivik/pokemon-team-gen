@@ -14,6 +14,7 @@ import { analytics } from "@/lib/analytics";
 import { buildBugReportGenerationContext } from "@/lib/bug-report";
 import { getExportText } from "@/lib/export-text";
 import { useTranslation } from "@/lib/i18n";
+import { getLocalizedPath } from "@/lib/i18n-shared";
 import { cloneGenerationOptions } from "@/lib/team-generation-options";
 import { saveTeamToSavedTeams } from "@/lib/team-storage";
 import { useTeam } from "@/lib/team-context";
@@ -424,7 +425,7 @@ export function EquipoPageClient({ expectsTeam }: EquipoPageClientProps) {
                                 : t("app.generateAnother")}
                         </Button>
                     )}
-                    <Link href="/analisis">
+                    <Link href={getLocalizedPath("/analisis", lang) ?? "/analisis"}>
                         <Button
                             variant="secondary"
                             className="gap-2 bg-zinc-200 font-semibold text-zinc-900 shadow-sm hover:bg-zinc-300 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
@@ -537,7 +538,7 @@ export function EquipoPageClient({ expectsTeam }: EquipoPageClientProps) {
 
                         <TeamExplanation team={team} format={format} guide={resolvedTeamGuide} />
 
-                        <Link href="/analisis" className="block">
+                        <Link href={getLocalizedPath("/analisis", lang) ?? "/analisis"} className="block">
                             <Button variant="outline" className="h-12 w-full gap-2 rounded-2xl border-zinc-300 text-base font-bold dark:border-zinc-700">
                                 <StatsIcon className="size-5" />
                                 {t("analysis.detailedStrategy")}

@@ -7,6 +7,7 @@ import { AdBanner, AdHero } from "@/components/monetization/Ads";
 import { AnalysisPageSkeleton } from "@/components/page-skeletons";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/lib/i18n";
+import { getLocalizedPath } from "@/lib/i18n-shared";
 import { useTeam } from "@/lib/team-context";
 
 interface AnalisisPageClientProps {
@@ -14,7 +15,7 @@ interface AnalisisPageClientProps {
 }
 
 function AnalisisEmptyState() {
-    const { t } = useTranslation();
+    const { t, lang } = useTranslation();
 
     return (
         <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-zinc-50 font-sans dark:bg-black">
@@ -22,8 +23,8 @@ function AnalisisEmptyState() {
                 <h1 className="text-2xl font-bold dark:text-white">{t("app.noTeam")}</h1>
                 <p className="text-zinc-500 dark:text-zinc-400">{t("app.generateFirst")}</p>
             </div>
-            <Link href="/configurar">
-                <Button className="bg-blue-600 text-white hover:bg-blue-700">{t("nav.configurar")}</Button>
+            <Link href={getLocalizedPath("/configurar", lang) ?? "/configurar"}>
+                <Button className="h-11">{t("nav.configurar")}</Button>
             </Link>
         </div>
     );
@@ -43,51 +44,46 @@ export function AnalisisPageClient({ expectsTeam }: AnalisisPageClientProps) {
         return <AnalisisEmptyState />;
     }
 
+    const teamPath = getLocalizedPath("/equipo", lang) ?? "/equipo";
+    const configurePath = getLocalizedPath("/configurar", lang) ?? "/configurar";
+
     return (
         <div className="min-h-screen bg-zinc-50 font-sans dark:bg-black">
-            <main className="container mx-auto flex flex-col items-center gap-8 px-4 py-8">
+            <main className="container mx-auto flex flex-col items-center gap-4 px-4 py-4">
                 <section className="flex w-full justify-center">
                     <AdHero />
                 </section>
 
-                <div className="mb-2 flex w-full max-w-5xl justify-start">
-                    <Link href="/equipo">
-                        <Button
-                            variant="outline"
-                            className="gap-2 border-zinc-300 font-semibold shadow-sm transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-                        >
+                <div className="flex w-full max-w-3xl justify-start">
+                    <Button asChild variant="ghost" className="-ml-3 h-11 gap-2 font-semibold">
+                        <Link href={teamPath}>
                             <ArrowLeft className="h-4 w-4" />
                             {t("analysis.backToTeam")}
-                        </Button>
-                    </Link>
+                        </Link>
+                    </Button>
                 </div>
 
-                <TeamAnalysis
-                    team={team}
-                    guide={resolvedTeamGuide}
-                    format={format}
-                    onGoHome={() => {}}
-                />
+                <TeamAnalysis team={team} guide={resolvedTeamGuide} format={format} />
 
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
-                    <Link href="/equipo">
-                        <Button variant="outline" className="gap-2">
+                <div className="grid w-full max-w-3xl grid-cols-2 gap-2 pt-2">
+                    <Button asChild className="col-span-2 h-12 gap-2 rounded-xl text-base font-bold">
+                        <Link href="/exportar">
+                            <FileOutput className="h-4 w-4" />
+                            {t("app.exportShowdown")}
+                        </Link>
+                    </Button>
+                    <Button asChild variant="outline" className="h-11 gap-2 rounded-xl">
+                        <Link href={teamPath}>
                             <ArrowLeft className="h-4 w-4" />
                             {t("app.yourTeam")}
-                        </Button>
-                    </Link>
-                    <Link href="/configurar">
-                        <Button variant="outline" className="gap-2">
+                        </Link>
+                    </Button>
+                    <Button asChild variant="outline" className="h-11 gap-2 rounded-xl">
+                        <Link href={configurePath}>
                             <RefreshCw className="h-4 w-4" />
                             {t("app.generateAnother")}
-                        </Button>
-                    </Link>
-                    <Link href="/exportar">
-                        <Button className="gap-2 bg-blue-600 text-white hover:bg-blue-700">
-                            <FileOutput className="h-4 w-4" />
-                            {t("nav.export")}
-                        </Button>
-                    </Link>
+                        </Link>
+                    </Button>
                 </div>
 
                 <section className="flex w-full justify-center py-4">

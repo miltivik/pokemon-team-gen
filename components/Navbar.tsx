@@ -21,7 +21,30 @@ export function Navbar() {
     const [guidesOpen, setGuidesOpen] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
+    const [isTyping, setIsTyping] = useState(false);
     const guidesRef = useRef<HTMLDivElement>(null);
+
+    // With the on-screen keyboard open, a bottom dock ends up in the middle of the screen.
+    // Hide it while a text field has focus so it only ever shows at the bottom.
+    useEffect(() => {
+        const opensKeyboard = (element: EventTarget | null) => {
+            if (element instanceof HTMLTextAreaElement) return !element.readOnly;
+            if (element instanceof HTMLInputElement) {
+                const noKeyboard = ["button", "checkbox", "color", "file", "radio", "range", "reset", "submit"];
+                return !element.readOnly && !noKeyboard.includes(element.type);
+            }
+            return element instanceof HTMLElement && element.isContentEditable;
+        };
+        const handleFocusIn = (event: FocusEvent) => setIsTyping(opensKeyboard(event.target));
+        const handleFocusOut = () => setIsTyping(false);
+
+        document.addEventListener("focusin", handleFocusIn);
+        document.addEventListener("focusout", handleFocusOut);
+        return () => {
+            document.removeEventListener("focusin", handleFocusIn);
+            document.removeEventListener("focusout", handleFocusOut);
+        };
+    }, []);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -129,10 +152,10 @@ export function Navbar() {
                             </Link>
 
                             <Link
-                                href={hasTeam ? "/analisis" : configurarPath}
+                                href={hasTeam ? (getLocalizedPath("/analisis", lang) ?? "/analisis") : configurarPath}
                                 title={hasTeam ? undefined : t("nav.analysisNeedsTeam")}
                                 className={`relative rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200 ${
-                                    pathname === "/analisis"
+                                    pathname.endsWith("/analisis")
                                         ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400"
                                         : hasTeam
                                             ? "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
@@ -143,7 +166,7 @@ export function Navbar() {
                                     <StatsIcon className="h-4 w-4" />
                                     {t("nav.analysis")}
                                 </span>
-                                {(pathname === "/analisis") && (
+                                {(pathname.endsWith("/analisis")) && (
                                     <span className="absolute bottom-0 left-2 right-2 h-0.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
                                 )}
                             </Link>
@@ -291,7 +314,7 @@ export function Navbar() {
             )}
 
             <div
-                className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 md:hidden"
+                className={`fixed bottom-6 left-1/2 z-40 -translate-x-1/2 md:hidden ${isTyping ? "hidden" : ""}`}
                 aria-label={lang === "es" ? "Navegación móvil" : "Mobile navigation"}
             >
                 {mobileMenuOpen && (
