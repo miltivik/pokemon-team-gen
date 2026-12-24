@@ -178,10 +178,10 @@ export function PokemonCard({ pokemon, onSelect, onPrefetchDetails }: PokemonCar
                 </ul>
 
                 {pokemon.item && (
-                    <p className="mt-2 flex items-center gap-1.5 text-[13px] text-zinc-600 dark:text-zinc-400">
+                    <div className="mt-2 flex items-center gap-1.5 text-[13px] text-zinc-600 dark:text-zinc-400">
                         <ItemIcon item={pokemon.item} size={18} />
                         <span className="truncate">{getTranslatedItemLabel(pokemon.item, lang)}</span>
-                    </p>
+                    </div>
                 )}
             </div>
         </button>

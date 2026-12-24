@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Info, Languages, RefreshCw } from "lucide-react";
-import { GuideIcon, HomeIcon, MenuIcon, NewTeamIcon, StatsIcon, TeamsIcon } from "./icons/GameIcons";
+import { AllyIcon, DecideIcon, GuideIcon, HomeIcon, MenuIcon, NewTeamIcon, StatsIcon, TeamsIcon, ThreatIcon } from "./icons/GameIcons";
 import { useTranslation } from "@/lib/i18n";
 import { useTeam } from "@/lib/team-context";
 import { getLocalizedPath } from "@/lib/i18n-shared";
@@ -282,6 +282,14 @@ export function Navbar() {
                 </div>
             </nav>
 
+            {mobileMenuOpen && (
+                <div
+                    aria-hidden="true"
+                    className="fixed inset-0 z-30 bg-black/40 md:hidden"
+                    onClick={() => setMobileMenuOpen(false)}
+                />
+            )}
+
             <div
                 className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 md:hidden"
                 aria-label={lang === "es" ? "Navegación móvil" : "Mobile navigation"}
@@ -290,61 +298,34 @@ export function Navbar() {
                     <div
                         id="mobile-guides-menu"
                         role="menu"
-                        aria-label={lang === "es" ? "Menú de guías" : "Guides menu"}
-                        className="absolute bottom-full left-1/2 mb-4 flex w-56 -translate-x-1/2 flex-col rounded-2xl border border-zinc-200 bg-white py-2 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900"
+                        aria-label={t("menu.more")}
+                        className="absolute bottom-full left-1/2 mb-3 grid max-h-[calc(100dvh-9rem)] w-[min(22rem,calc(100vw-1.5rem))] -translate-x-1/2 grid-cols-2 gap-2 overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-3 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900"
                     >
-                        <div className="px-4 py-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                            {t("nav.guides")}
-                        </div>
-                        <Link
-                            href="/guides/gen9-ou"
-                            role="menuitem"
-                            className="flex items-center gap-2 px-4 py-3 text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                            onClick={() => setMobileMenuOpen(false)}
-                        >
-                            <GuideIcon className="h-4 w-4" />
-                            {t("guides.ouTitle")}
-                        </Link>
-                        <Link
-                            href="/guides/vgc"
-                            role="menuitem"
-                            className="flex items-center gap-2 px-4 py-3 text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                            onClick={() => setMobileMenuOpen(false)}
-                        >
-                            <GuideIcon className="h-4 w-4" />
-                            {t("guides.vgcTitle")}
-                        </Link>
-                        <Link
-                            href="/tier-list"
-                            role="menuitem"
-                            className="flex items-center gap-2 px-4 py-3 text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                            onClick={() => setMobileMenuOpen(false)}
-                        >
-                            <StatsIcon className="h-4 w-4" />
-                            {t("guides.tierList")}
-                        </Link>
-                        <hr className="my-2 border-zinc-200 dark:border-zinc-700" />
-                        <Link
-                            href="/changelog"
-                            role="menuitem"
-                            className="flex items-center gap-2 px-4 py-3 text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                            onClick={() => setMobileMenuOpen(false)}
-                        >
-                            <RefreshCw className="h-4 w-4" />
-                            {t("nav.changelog")}
-                        </Link>
-                        <Link
-                            href="/about"
-                            role="menuitem"
-                            className="flex items-center gap-2 px-4 py-3 text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                            onClick={() => setMobileMenuOpen(false)}
-                        >
-                            <Info className="h-4 w-4" />
-                            {t("nav.about")}
-                        </Link>
+                        {([
+                            ["/guides/gen9-ou", "menu.guideOu", GuideIcon],
+                            ["/guides/vgc", "menu.guideVgc", GuideIcon],
+                            ["/tier-list", "guides.tierList", StatsIcon],
+                            ["/pokemon", "menu.pokemon", ThreatIcon],
+                            ["/teams", "menu.archetypes", AllyIcon],
+                            ["/blog", "menu.blog", DecideIcon],
+                            ["/changelog", "nav.changelog", RefreshCw],
+                            ["/about", "nav.about", Info],
+                        ] as const).map(([href, key, ItemIcon]) => (
+                            <Link
+                                key={href}
+                                href={href}
+                                role="menuitem"
+                                prefetch={false}
+                                aria-current={pathname === href ? "page" : undefined}
+                                className="flex min-h-14 items-center gap-2.5 rounded-2xl border border-zinc-200 px-3 text-sm font-bold leading-tight text-zinc-900 active:bg-zinc-100 aria-[current=page]:border-zinc-900 dark:border-zinc-700 dark:text-zinc-100 dark:active:bg-zinc-800 dark:aria-[current=page]:border-zinc-100"
+                                onClick={() => setMobileMenuOpen(false)}
+                            >
+                                <ItemIcon className="h-5 w-5 shrink-0" />
+                                {t(key)}
+                            </Link>
+                        ))}
                     </div>
                 )}
-
                 <div className="flex items-stretch gap-1 rounded-full border border-zinc-700 bg-zinc-900/95 p-1.5 shadow-2xl backdrop-blur-lg">
                     <Link
                         href={homePath}

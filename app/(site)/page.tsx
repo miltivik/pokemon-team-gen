@@ -1,14 +1,6 @@
 import { AdBanner, AdInline } from "@/components/monetization/Ads";
-import {
-    HeroSection,
-    SupportedFormatsSection,
-    DemoShowcase,
-    HowItWorksSection,
-    FeaturesSection,
-    TrendingTeamsSection,
-    ExploreSection,
-    BottomCtaSection,
-} from "@/components/home/HeroSection";
+import { ExploreSection, InfoSection, TrendingTeamsSection } from "@/components/home/HeroSection";
+import { MainMenu } from "@/components/home/MainMenu";
 import { PopularPokemonSection } from "@/components/home/PopularPokemonSection";
 
 export default function Home() {
@@ -21,20 +13,11 @@ export default function Home() {
                 Skip to main content
             </a>
 
-            <main id="main-content" className="container mx-auto flex flex-col items-center gap-12 px-4 py-12">
-                <HeroSection />
+            <main id="main-content" className="container mx-auto flex flex-col items-center gap-10 px-4 py-6">
+                <MainMenu />
 
                 <div className="home-below-fold flex w-full justify-center">
-                    <SupportedFormatsSection />
-                </div>
-                <div className="home-below-fold flex w-full justify-center">
-                    <DemoShowcase />
-                </div>
-                <div className="home-below-fold flex w-full justify-center">
-                    <HowItWorksSection />
-                </div>
-                <div className="home-below-fold flex w-full justify-center">
-                    <FeaturesSection />
+                    <InfoSection />
                 </div>
 
                 <section className="w-full flex justify-center">
@@ -51,10 +34,6 @@ export default function Home() {
 
                 <div className="home-below-fold flex w-full justify-center">
                     <ExploreSection />
-                </div>
-
-                <div className="home-below-fold flex w-full justify-center">
-                    <BottomCtaSection />
                 </div>
 
                 <section className="w-full flex justify-center py-4">
