@@ -45,7 +45,6 @@ const FORMATS = [
   { id: "gen9nationaldex", label: "[Gen 9] National Dex" },
   { id: "gen9doublesou", label: "[Gen 9] Doubles OU" },
   { id: "gen9monotype", label: "[Gen 9] Monotype" },
-  { id: "gen9vgc2026f", label: "[Gen 9] VGC Reg F (Legacy)" },
 ];
 
 const ARCHETYPES = [
@@ -108,7 +107,7 @@ const FAQ_ITEMS = [
   {
     question: "Which formats does the team builder support?",
     answer:
-      "The builder supports Gen 9 OU, VGC 2026 Reg I, UU, RU, National Dex, Doubles OU, Monotype and legacy VGC Reg F, plus older generations from Gen 1 to Gen 8. Each format applies its own rules for legal Pokemon, banned species and item clauses.",
+      "The builder supports Gen 9 OU, VGC 2026 Reg I, UU, RU, National Dex, Doubles OU, Monotype, plus older generations from Gen 1 to Gen 8. Each format applies its own rules for legal Pokemon, banned species and item clauses.",
   },
   {
     question: "Is the VGC team builder based on Regulation I rules?",
@@ -128,7 +127,7 @@ const FAQ_ITEMS = [
   {
     question: "How is this different from Pokemon Champions?",
     answer:
-      "Pokemon Champions is the official competitive circuit's new game and uses a different regulation line (Regulation M). This team builder targets Pokemon Showdown, where the current VGC format is [Gen 9] VGC 2026 Reg I. The two rulesets are not interchangeable.",
+      "Pokemon Champions is the official competitive circuit's new game and uses a different regulation line (Regulation M). This team builder targets Pokemon Showdown, and its VGC option covers Regulation I, a past regulation with statistics from June 2026. It does not build Pokemon Champions teams yet.",
   },
 ];
 
@@ -256,7 +255,7 @@ export default function PokemonShowdownTeamBuilderPage() {
             ))}
           </div>
           <p className="mt-4 text-center text-sm text-zinc-500 dark:text-zinc-400">
-            VGC 2026 Reg I follows the current Showdown regulation: up to two
+            VGC 2026 Reg I is a past regulation, with statistics from June 2026: up to two
             restricted legendaries, unique items, and no mythical Pokemon.
           </p>
         </section>

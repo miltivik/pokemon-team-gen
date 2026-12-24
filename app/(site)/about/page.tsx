@@ -65,7 +65,6 @@ export default function AboutPage() {
                                 {[
                                     "Gen 9 OU",
                                     "Gen 9 VGC 2026 Reg I",
-                                    "Gen 9 VGC Reg F (Legacy)",
                                     "Gen 9 UU",
                                     "Gen 9 RU",
                                     "Gen 9 LC",

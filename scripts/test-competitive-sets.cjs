@@ -20,7 +20,7 @@ const {
 const abomasnowFormats = getAvailableFormats("Abomasnow");
 assert.deepEqual(
   new Set(abomasnowFormats),
-  new Set(["pu", "monotype", "zu", "nu"]),
+  new Set(["pu", "monotype", "zu"]),
   "Abomasnow should expose only the Smogon formats in its data"
 );
 assert.equal(
@@ -40,8 +40,8 @@ assert.equal(
 );
 
 for (let iteration = 0; iteration < 250; iteration += 1) {
-  const set = getCompetitiveSetByRole("Abomasnow", "Aurora Veil Setter", "gen9nu");
-  assert.ok(set, "the NU Aurora Veil set should resolve");
+  const set = getCompetitiveSetByRole("Abomasnow", "Aurora Veil", "gen9pu");
+  assert.ok(set, "the PU Aurora Veil set should resolve");
   assert.equal(set.moves.length, 4, "the source set should retain all four move slots");
   assert.equal(new Set(set.moves).size, 4, `resolved moves must be unique: ${set.moves.join(", ")}`);
 }

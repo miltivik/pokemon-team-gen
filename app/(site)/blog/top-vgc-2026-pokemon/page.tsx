@@ -5,7 +5,7 @@ import Script from "next/script";
 export const metadata: Metadata = {
   title: "Top VGC 2026 Pokemon and Team Cores",
   description:
-    "Explore the strongest Pokemon and cores dominating VGC 2026 Regulation F. From Flutter Mane to Incineroar, build winning doubles teams.",
+    "A look back at the strongest Pokemon and cores of VGC 2026 Regulation F. From Flutter Mane to Incineroar, build winning doubles teams.",
   keywords: [
     "vgc 2026 pokemon",
     "best vgc pokemon",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Top VGC 2026 Pokemon and Team Cores",
     description:
-      "Explore the strongest Pokemon and cores dominating VGC 2026 Regulation F.",
+      "A look back at the strongest Pokemon and cores of VGC 2026 Regulation F.",
     url: "/blog/top-vgc-2026-pokemon",
     type: "article",
   },
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Top VGC 2026 Pokemon and Team Cores",
     description:
-      "Explore the strongest Pokemon and cores dominating VGC 2026 Regulation F.",
+      "A look back at the strongest Pokemon and cores of VGC 2026 Regulation F.",
   },
 };
 
@@ -40,7 +40,7 @@ const jsonLd = {
   "@type": "Article",
   headline: "Top VGC 2026 Pokemon and Team Cores",
   description:
-    "Explore the strongest Pokemon and cores dominating VGC 2026 Regulation F.",
+    "A look back at the strongest Pokemon and cores of VGC 2026 Regulation F.",
   datePublished: "2026-05-03",
   dateModified: "2026-05-03",
   author: { "@type": "Organization", name: "Pokemon Team Generator" },
@@ -95,7 +95,7 @@ export default function TopVgcPokemonArticle() {
 
           <div className="prose-custom space-y-6 text-zinc-700 dark:text-zinc-300 leading-relaxed">
             <p className="text-lg">
-              VGC 2026 Regulation F has brought a diverse and dynamic metagame. With restricted legendaries banned and a wide Paldea dex available, teambuilding revolves around powerful cores that control speed, positioning, and damage output. Here are the top Pokemon and cores you need to know.
+              This article covers Regulation F, a past regulation. It brought a diverse and dynamic metagame. With restricted legendaries banned and a wide Paldea dex available, teambuilding revolves around powerful cores that control speed, positioning, and damage output. Here are the top Pokemon and cores you need to know.
             </p>
 
             <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 mt-8 mb-4">
@@ -173,10 +173,10 @@ export default function TopVgcPokemonArticle() {
                 Build Your VGC 2026 Team
               </h3>
               <p className="text-sm mb-4">
-                Use our team generator to create a VGC Regulation F team with optimal movesets, items and EV spreads.
+                Regulation F is no longer available in the generator. You can build a Regulation I doubles team (June 2026 statistics).
               </p>
               <Link
-                href="/configurar?format=gen9vgc2026f"
+                href="/configurar?format=gen9vgc2026regi"
                 className="inline-flex items-center gap-2 px-5 py-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-lg transition-colors text-sm"
               >
                 Generate VGC Team &rarr;

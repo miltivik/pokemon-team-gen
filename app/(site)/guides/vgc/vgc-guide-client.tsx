@@ -47,8 +47,8 @@ export default function VGCGuideClient({
                     </ul>
                     <p className="text-xs text-zinc-500 dark:text-zinc-400">
                         {lang === "es"
-                            ? "Pokemon Champions (Regulation M) es otro formato. Regulation F sigue como formato historico."
-                            : "Pokemon Champions (Regulation M) is a different format. Regulation F remains available as a legacy format."}
+                            ? "Reg I ya no es la regulación actual: las estadísticas son de junio de 2026. El VGC oficial hoy se juega en Pokémon Champions, que esta app todavía no cubre."
+                            : "Reg I is no longer the current regulation: statistics are from June 2026. Official VGC is now played in Pokemon Champions, which this app does not cover yet."}
                     </p>
                 </GuideHero>
                 <AdHero />

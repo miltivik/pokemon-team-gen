@@ -1,5 +1,6 @@
 {
   "moves": {
+    "Esper Wing": { "name": "Ala Aural" },
     "Aqua Cutter": { "name": "Tajo Acuático", "desc": "Tiene una probabilidad alta de asestar un golpe crítico." },
     "Barb Barrage": { "name": "Mil Púas Tóxicas", "desc": "Tiene un 50 % de probabilidad de envenenar. Su poder se duplica si el objetivo ya está envenenado." },
     "Ceaseless Edge": { "name": "Tajo Metralla", "desc": "Coloca una capa de Púas en el lado rival." },
@@ -31,6 +32,10 @@
     }
   },
   "items": {
+    "Banettite": { "name": "Banettita" },
+    "Salac Berry": { "name": "Baya Aslac" },
+    "Tapunium Z": { "name": "Tapistal Z" },
+    "Marshadium Z": { "name": "Marshastal Z" },
     "Ability Shield": { "name": "Escudo Habilidad" },
     "Adamant Crystal": { "name": "Cristal Adamantino" },
     "Buginium Z": { "name": "Insectostal Z" },

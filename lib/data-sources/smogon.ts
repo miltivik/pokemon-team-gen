@@ -92,6 +92,12 @@ function getRecentMonths(): string[] {
   return dates;
 }
 
+// Smogon stopped publishing this ladder. Stay on its last month instead of
+// sliding to older regulations once it leaves the six-month window.
+const PINNED_MONTHS: Record<string, string> = {
+  gen9vgc2026regi: "2026-06",
+};
+
 function getDiskCachePath(format: string) {
   return path.join(
     DISK_CACHE_DIR,
@@ -186,7 +192,8 @@ export class SmogonDataSource {
     const plan = resolveProviderFormatCandidates(format, "smogon");
 
     for (const candidate of plan.candidates) {
-      for (const month of months) {
+      const pinned = PINNED_MONTHS[candidate.slug];
+      for (const month of pinned ? [pinned] : months) {
         const baselineUrl = `${BASE_URL}/${month}/chaos/${candidate.slug}-0.json`;
         try {
           const headRes = await fetch(baselineUrl, {

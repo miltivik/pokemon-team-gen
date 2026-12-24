@@ -178,7 +178,8 @@ export function TeamForm({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-2">
                             <Label htmlFor="format">{t("form.format")}</Label>
-                            <Select value={format} onValueChange={(val) => onFormatChange(val as FormatId)}>
+                            {/* Radix reports "" when the value changes before its options exist (?format=). */}
+                            <Select value={format} onValueChange={(val) => { if (val) onFormatChange(val as FormatId); }}>
                                 <SelectTrigger id="format">
                                     <SelectValue placeholder={t("form.formatPlaceholder")} />
                                 </SelectTrigger>
@@ -186,6 +187,7 @@ export function TeamForm({
                                     {(() => {
                                         const grouped: Record<number, [string, typeof FORMATS[FormatId]][]> = {};
                                         Object.entries(FORMATS).forEach(([key, value]) => {
+                                            if (value.retired) return;
                                             const gen = getGenFromFormat(key as FormatId);
                                             if (!grouped[gen]) grouped[gen] = [];
                                             grouped[gen].push([key, value]);
@@ -212,7 +214,7 @@ export function TeamForm({
 
                         <div className="space-y-2">
                             <Label htmlFor="template">{t("form.teamStyle")}</Label>
-                            <Select value={templateId} onValueChange={(val) => setTemplateId(val as TemplateId)}>
+                            <Select value={templateId} onValueChange={(val) => { if (val) setTemplateId(val as TemplateId); }}>
                                 <SelectTrigger id="template">
                                     <SelectValue placeholder={t("form.stylePlaceholder")} />
                                 </SelectTrigger>
@@ -230,7 +232,7 @@ export function TeamForm({
 
                         <div className="space-y-2">
                             <Label htmlFor="type">{t("form.type")}</Label>
-                            <Select value={type} onValueChange={setType}>
+                            <Select value={type} onValueChange={(val) => { if (val) setType(val); }}>
                                 <SelectTrigger id="type">
                                     <SelectValue placeholder={t("form.allTypes")} />
                                 </SelectTrigger>

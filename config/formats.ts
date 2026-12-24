@@ -54,6 +54,8 @@ export const FORMATS: Record<FormatId, {
     label: string;
     maxTeamSize: number;
     gameType: GameType;
+    /** Hidden from pickers; kept so saved teams and shared links still open. */
+    retired?: boolean;
 }> = {
     // ── Gen 9 ──────────────────────────────────────
     gen9ou: { label: '[Gen 9] OU', maxTeamSize: 6, gameType: 'singles' },
@@ -65,8 +67,8 @@ export const FORMATS: Record<FormatId, {
     gen9doublesou: { label: '[Gen 9] Doubles OU', maxTeamSize: 6, gameType: 'doubles' },
     gen9nationaldex: { label: '[Gen 9] National Dex', maxTeamSize: 6, gameType: 'singles' },
     gen9nationaldexubers: { label: '[Gen 9] National Dex Ubers', maxTeamSize: 6, gameType: 'singles' },
-    gen9vgc2026regi: { label: '[Gen 9] VGC 2026 Reg I', maxTeamSize: 6, gameType: 'doubles' },
-    gen9vgc2026f: { label: '[Gen 9] VGC Reg F (Legacy)', maxTeamSize: 6, gameType: 'doubles' },
+    gen9vgc2026regi: { label: '[Gen 9] VGC 2026 Reg I (Jun 2026)', maxTeamSize: 6, gameType: 'doubles' },
+    gen9vgc2026f: { label: '[Gen 9] VGC Reg F (Legacy)', maxTeamSize: 6, gameType: 'doubles', retired: true },
 
     // ── Gen 8 ──────────────────────────────────────
     gen8ou: { label: '[Gen 8] OU', maxTeamSize: 6, gameType: 'singles' },
@@ -113,6 +115,10 @@ export const FORMATS: Record<FormatId, {
 };
 
 export const CURRENT_VGC_FORMAT: FormatId = 'gen9vgc2026regi';
+
+export function toSelectableFormat(format: FormatId): FormatId {
+    return FORMATS[format]?.retired ? CURRENT_VGC_FORMAT : format;
+}
 
 /**
  * Extracts the generation number from a format ID.

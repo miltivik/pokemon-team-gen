@@ -7,7 +7,7 @@ import { TeamForm } from "@/components/TeamForm";
 import { ConfigurarPageSkeleton } from "@/components/page-skeletons";
 import { AdBanner, AdHero, AdInline } from "@/components/monetization/Ads";
 import { Button } from "@/components/ui/button";
-import { FORMATS, FormatId } from "@/config/formats";
+import { FORMATS, FormatId, toSelectableFormat } from "@/config/formats";
 import {
     TemplateId,
     TEMPLATES,
@@ -82,11 +82,14 @@ export default function ConfigurarPageClient({
     const initialFormat = useMemo(() => {
         const formatParam = searchParams.get("format");
         if (formatParam && isValidFormat(formatParam)) {
-            return formatParam as FormatId;
+            return toSelectableFormat(formatParam as FormatId);
         }
 
-        return getGenerationOptionsFormat(storedGenerationOptions);
-    }, [searchParams, storedGenerationOptions]);
+        const storedFormat = getGenerationOptionsFormat(storedGenerationOptions);
+        if (storedFormat) return toSelectableFormat(storedFormat);
+
+        return FORMATS[format]?.retired ? toSelectableFormat(format) : undefined;
+    }, [format, searchParams, storedGenerationOptions]);
 
     const initialTemplate = useMemo(() => {
         const templateParam = searchParams.get("template");

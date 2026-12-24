@@ -72,6 +72,7 @@ export default async function TeamArchetypePage({ params }: TeamArchetypePagePro
   // Find compatible formats for this template
   const allFormats = Object.keys(FORMATS) as FormatId[];
   const compatibleFormats = allFormats.filter((f) => {
+    if (FORMATS[f].retired) return false;
     const t = TEMPLATES[template as TemplateId];
     if (!t.supportedGameTypes) return true;
     return t.supportedGameTypes.includes(FORMATS[f].gameType);
