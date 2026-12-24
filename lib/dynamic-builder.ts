@@ -2,6 +2,7 @@ import { FORMATS, FormatId, getGenFromFormat } from "@/config/formats";
 import { buildCandidatePool } from "@/lib/builder/candidate-pool";
 import { enforceRuleNeeds } from "@/lib/builder/rule-needs";
 import { pickReplacementItem } from "@/lib/builder/rule-sets";
+import { clashesWithWeather } from "@/lib/builder/weather";
 import {
   fitsRuleLimits,
   getBannedValues,
@@ -865,6 +866,7 @@ function findBestRepairSwap(options: {
       });
 
       if (
+        clashesWithWeather(set, tracking.teamAbilities, tracking.teamMoves, options.templateId) ||
         !isResolvedSetViable(
           set,
           tracking.teamCanonicalIds,
@@ -1115,6 +1117,7 @@ function tryFinalizeTeamSets(options: {
     });
 
     if (
+      clashesWithWeather(set, tracking.teamAbilities, tracking.teamMoves, options.templateId) ||
       !isResolvedSetViable(
         set,
         tracking.teamCanonicalIds,
@@ -1567,6 +1570,7 @@ function buildCandidateTeam(options: {
       });
 
       if (
+        !clashesWithWeather(set, teamAbilities, teamMoves, templateId) &&
         isResolvedSetViable(
           set,
           teamCanonicalIds,
@@ -1873,6 +1877,13 @@ function applyRuleNeeds(options: {
     rules,
     formatProfile: options.formatProfile,
     protectedIds,
+    accepts: (member, baseTeam) =>
+      !clashesWithWeather(
+        member,
+        baseTeam.map((entry) => entry.ability),
+        baseTeam.flatMap((entry) => entry.moves),
+        options.templateId
+      ),
     getPool: (currentTeam, neededType) =>
       buildCandidatePool({
         data,

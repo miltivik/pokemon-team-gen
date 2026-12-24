@@ -22,6 +22,7 @@ import {
 } from "@/lib/team-rules";
 import { toID } from "@/lib/utils";
 import { isLockingItem, pickReplacementItem } from "./rule-sets";
+import { getSummonedWeathers } from "./weather";
 
 const Moves = movesData as unknown as Record<string, { name: string; category: string }>;
 
@@ -70,6 +71,8 @@ export function enforceRuleNeeds<T extends Member>(options: {
   protectedIds: Set<string>;
   getPool: (team: PokemonSpecies[], type?: string) => PokemonSpecies[];
   buildMember: (species: PokemonSpecies, team: T[], teamSpecies: PokemonSpecies[]) => T;
+  /** Lets the generator veto a swap, unless the need itself asks for a weather. */
+  accepts?: (member: T, baseTeam: T[]) => boolean;
 }): { team: T[]; teamSpecies: PokemonSpecies[]; changed: boolean } {
   const { data, rules, formatProfile } = options;
   const needs = rules.rules.filter((rule): rule is Need => rule.kind === "need");
@@ -176,6 +179,9 @@ export function enforceRuleNeeds<T extends Member>(options: {
 
   const trySwap = (need: Need) => {
     const moves = getNeedMoves(need, rules);
+    const asksForWeather =
+      getSummonedWeathers(need.target === "ability" ? [need.value] : [], moves).size > 0 &&
+      (need.target === "move" || need.target === "ability");
     for (let index = team.length - 1; index >= 0; index -= 1) {
       if (options.protectedIds.has(getCanonicalSpeciesId(teamSpecies[index]))) continue;
       if (memberMeetsNeed(team[index], need)) continue;
@@ -205,6 +211,7 @@ export function enforceRuleNeeds<T extends Member>(options: {
       for (const species of pool.slice(0, 12)) {
         let member = options.buildMember(species, baseTeam, baseSpecies);
         if (member.moves.length < 4 || !member.item) continue;
+        if (!asksForWeather && options.accepts && !options.accepts(member, baseTeam)) continue;
 
         if (!memberMeetsNeed(member, need)) {
           if (need.target === "ability") {

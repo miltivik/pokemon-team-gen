@@ -22,7 +22,8 @@
     "test:adsense-config": "node scripts/test-adsense-config.cjs",
     "test:generation-loading": "node scripts/test-generation-loading.cjs",
     "test:styles": "node scripts/test-style-matrix.cjs",
-    "test:types": "node scripts/test-type-matrix.cjs"
+    "test:types": "node scripts/test-type-matrix.cjs",
+    "test:weather": "node scripts/test-weather-conflicts.cjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",
